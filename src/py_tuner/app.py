@@ -23,7 +23,7 @@ DESCRIPTION = ("An accurate tuner for guitar, bass, double bass and violin (and 
 EPILOG = ("Without a command, the window opens. Options given here override the saved settings for this "
           "session only, unless --save is given. Settings: {path}")
 
-MODES = ("gui", "tui", "cli", "tone", "devices", "instruments")
+MODES = ("gui", "tui", "cli", "tone", "fork", "devices", "instruments")
 
 
 def shown_path(path: Path) -> str:
@@ -43,10 +43,10 @@ def parser() -> argparse.ArgumentParser:
                    help=tr("show the version and quit"))
     p.add_argument("mode", nargs="?", choices=MODES, default="gui",
                    help=tr("gui (the window, default), tui (full-screen terminal), cli (a line of text), "
-                           "tone (play a reference note), devices (list the inputs), instruments (list the "
-                           "tunings)"))
+                           "tone (play a reference note), fork (a tuning fork: a note that sounds until Ctrl+C), "
+                           "devices (list the inputs), instruments (list the tunings)"))
     p.add_argument("note", nargs="?", metavar=tr("NOTE"),
-                   help=tr("tone: the note to play (e.g. E2), or a string number with --instrument; A4 if none"))
+                   help=tr("tone, fork: the note to play (e.g. E2), or a string number with --instrument; A4 if none"))
     g = p.add_argument_group(tr("tuning"))
     g.add_argument("-a", "--a4", type=float, metavar="HZ",
                    help=tr("reference A4 in Hz, {low} to {high} (default 440)", low=f"{notes.MIN_A4:g}",
@@ -233,6 +233,35 @@ def play_tone(s: Settings, note: str | None, seconds: float = 3.0) -> int:
     return 0
 
 
+def play_fork(s: Settings, note: str | None) -> int:
+    """The tuning fork: the note sounds until Ctrl+C."""
+    try:
+        name, freq = tone_target(s, note)
+    except ValueError as exc:
+        print(f"py-tuner: {exc}", file=sys.stderr)
+        return 2
+    import time
+
+    from . import display, tone
+
+    fork = tone.Fork()
+    try:
+        fork.start(freq)
+    except Exception as exc:  # noqa: BLE001 (PortAudio levanta varios tipos)
+        print("py-tuner: " + tr("cannot play the tone: {error}", error=exc), file=sys.stderr)
+        return 1
+    print(tr("{note}: {frequency} Hz", note=name, frequency=display.freq_text(freq)) + "  "
+          + tr("(Ctrl+C to stop)"))
+    try:
+        while True:
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        fork.stop()
+    return 0
+
+
 def list_devices() -> int:
     found = audio.input_devices()
     if not found:
@@ -277,10 +306,12 @@ def main(argv: list[str] | None = None) -> int:
         p.error(str(exc))
     if args.save:
         settings_mod.save(s)
-    if args.note is not None and args.mode != "tone":
-        p.error(tr("a note is given only to tone"))
+    if args.note is not None and args.mode not in ("tone", "fork"):
+        p.error(tr("a note is given only to tone and fork"))
     if args.mode == "tone":
         return play_tone(s, args.note)
+    if args.mode == "fork":
+        return play_fork(s, args.note)
     if args.mode == "devices":
         return list_devices()
     if args.mode == "instruments":

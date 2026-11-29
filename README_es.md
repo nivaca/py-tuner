@@ -48,6 +48,8 @@ Lo que hace
   aprendido mientras no suena nada.
 - Desviaciones de unos cents para cualquier nota, los nombres transpuestos
   para un instrumento transpositor, una cejilla y un tono de referencia.
+- Un diapasón: la nota de referencia suena hasta que se detiene, y puede
+  moverse de a un semitono mientras suena.
 - Nombres de las notas en inglés, latinos (Do Re Mi) o alemanes (con H y
   B), con sostenidos, bemoles o ambos (F♯/G♭).
 - `py-tuner cli --file grabación.wav` mide una grabación WAV nota por nota.
@@ -94,6 +96,7 @@ Uso
     py-tuner tui          # la terminal
     py-tuner cli          # una línea de texto
     py-tuner tone E2      # tocar una nota de referencia (o una cuerda: -i guitar tone 1)
+    py-tuner fork A4      # un diapasón: la nota suena hasta Ctrl+C
     py-tuner devices      # las entradas de sonido
     py-tuner instruments  # los instrumentos y sus afinaciones
 
@@ -132,10 +135,12 @@ arriba y abajo, 1 Hz), `0` lo devuelve a 440, `i` cambia el instrumento,
 `t` la afinación, `s` fija una cuerda, `c` mueve la cejilla, `n` los
 nombres de las notas, `b` sostenidos, bemoles o ambos, `v` la vista, `m` el
 modo del estroboscopio, `h` la historia, `f` el espectro, `g` la escala de
-la aguja, `p` toca el tono de referencia, `l`
-el idioma, y `q` sale. En la ventana, un clic en el botón de una cuerda la
-fija, y otro la suelta; el botón Tono toca la cuerda fija, o la nota que se
-muestra.
+la aguja, `r` la respuesta, `p` toca el tono de referencia, `k` hace sonar
+o calla el diapasón, `[` y `]` lo mueven un semitono, `l` el idioma, y `q`
+sale. En la ventana, un clic en el botón de una cuerda la fija, y otro la
+suelta; el botón Tono toca la cuerda fija, o la nota que se muestra. El
+botón Diapasón deja sonando esa nota hasta que se pulsa otra vez, y
+mientras suena aparecen a su lado ♭ y ♯, que la mueven un semitono.
 
 
 Documentación

@@ -124,3 +124,53 @@ def test_spectrum_rows():
     rows = tui.spectrum_rows(x[-16384:], RATE, 60, Settings())
     assert len(rows[0]) == 60 and set(rows[0]) - set(tui.BARS + " ") == set()
     assert "A2" in rows[1]
+
+
+def test_the_tuning_fork_keys(monkeypatch):
+    import curses
+
+    from py_tuner import tone
+    from py_tuner.settings import Settings
+    from py_tuner.tuner import Reading, Tuner
+
+    class FakeFork:
+        def __init__(self):
+            self.playing, self.frequency = False, 0.0
+
+        def start(self, frequency):
+            self.playing, self.frequency = True, frequency
+
+        def stop(self):
+            self.playing = False
+
+    class Screen:
+        def nodelay(self, flag):
+            pass
+
+        def keypad(self, flag):
+            pass
+
+    class Live:
+        """A tuner with no sound, for the keys."""
+
+        def __init__(self, s):
+            self.configure(s)
+            self.reading = Reading()
+
+        def configure(self, s):
+            self.settings, self.tuner = s, Tuner(s, 48000)
+
+    monkeypatch.setattr(tone, "Fork", FakeFork)
+    monkeypatch.setattr(curses, "curs_set", lambda n: None)
+    monkeypatch.setattr(curses, "has_colors", lambda: False)
+    monkeypatch.setattr(settings, "save", lambda s: None)
+    app = tui.App(Screen(), Live(Settings(instrument="double-bass")))
+    app.key(ord("k"))
+    assert app.fork.playing and app.fork.frequency == pytest.approx(440.0)
+    app.key(ord("]"))
+    assert app.fork.frequency == pytest.approx(notes.frequency(70)) and "A" in app.message
+    # la cuerda fijada se lleva el diapasón
+    app.key(ord("s"))
+    assert app.fork.frequency == pytest.approx(notes.frequency(28))
+    app.key(ord("k"))
+    assert not app.fork.playing

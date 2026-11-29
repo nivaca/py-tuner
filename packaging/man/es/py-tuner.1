@@ -17,10 +17,10 @@ mostrar esta ayuda y terminar
 mostrar la versión y terminar
 .TP
 .B mode
-gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), tone (tocar una nota de referencia), devices (las entradas), instruments (las afinaciones)
+gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), tone (tocar una nota de referencia), fork (un diapasón: una nota que suena hasta Ctrl+C), devices (las entradas), instruments (las afinaciones)
 .TP
 .B NOTA
-tone: la nota que se toca (p. ej. E2), o un número de cuerda con \-\-instrument; el La 4 si no se da
+tone, fork: la nota que se toca (p. ej. E2), o un número de cuerda con \-\-instrument; el La 4 si no se da
 .TP
 .B \-a, \-\-a4
 La de referencia (A4) en Hz, de 380 a 480 (por omisión 440)
@@ -172,6 +172,12 @@ La respuesta: normal, o estable (para el contrabajo)
 .TP
 .B p
 Tocar el tono de referencia: la cuerda fija, o la nota que se muestra, o el La 4
+.TP
+.B k
+Hacer sonar o callar el diapasón: la nota del tono, que suena hasta que se detiene
+.TP
+.B [ / ]
+Bajar / subir el diapasón un semitono
 .TP
 .B l
 El idioma siguiente de la interfaz

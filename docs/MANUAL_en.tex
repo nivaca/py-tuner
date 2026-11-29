@@ -256,6 +256,7 @@ From the menu, \menu{py-tuner} opens the window. From a terminal:
 \texttt{py-tuner tui} & the terminal interface (section~\ref{sec:tui})\\
 \texttt{py-tuner cli} & one line of text (section~\ref{sec:cli})\\
 \texttt{py-tuner tone E2} & a reference note (section~\ref{sec:tone})\\
+\texttt{py-tuner fork A4} & a tuning fork (section~\ref{sec:fork})\\
 \texttt{py-tuner devices} & the list of sound inputs\\
 \texttt{py-tuner instruments} & the list of instruments and tunings\\
 \end{tabular}
@@ -519,6 +520,35 @@ command line:
 \texttt{py-tuner tone -a 442}\quad(A4 at 442~Hz)
 \end{quote}
 
+\section{The tuning fork}
+\label{sec:fork}
+
+\index{tuning fork}\index{fork}%
+The tone of a few seconds fades as a string does. The tuning fork keeps the
+note sounding until it is stopped, so the hands are free to tune while
+listening to it, and the beats between the string and the fork can be heard
+slow down and stop. It is almost a pure sine, with two weak harmonics that
+let a low note be heard through a small loudspeaker.
+
+\menu{Fork}, in the window, starts it on the note the tone would play (the
+locked string, or else the note shown, or else A4) and stays pressed while
+it sounds; a second click stops it. While it sounds, \menu{$\flat$} and
+\menu{$\sharp$} appear beside it and move it a semitone down and up, and a click on a
+string button moves it to that string. It follows the reference A, the
+offsets and the capo at once, without a break in the sound. In the
+terminal, \key{k} starts and stops it, and \key{[} and \key{]} move it. On
+the command line, it sounds until Ctrl+C:
+
+\begin{quote}
+\texttt{py-tuner fork}\quad(A4)\\
+\texttt{py-tuner fork -i double-bass 1}\quad(the lowest string, E1)\\
+\texttt{py-tuner fork -a 415 A4}\quad(A4 at 415~Hz)
+\end{quote}
+
+\noindent The tuner goes on listening while the fork sounds; if the
+microphone hears the loudspeaker, the needle shows the fork as well as the
+string, and headphones are better.
+
 \section{Settings}
 \label{sec:settings}
 
@@ -595,6 +625,8 @@ Key & What it does\\
 \key{g} & The needle's scale: linear, or fine (the centre spread out) \\
 \key{r} & The response: normal, or steady (for the double bass) \\
 \key{p} & Play the reference tone: the locked string, or the note shown, or A4 \\
+\key{k} & Start or stop the tuning fork: the note of the tone, sounding until it is stopped \\
+\key{[} / \key{]} & Move the tuning fork a semitone down / up \\
 \key{l} & The next language of the interface \\
 \bottomrule
 \end{longtable}

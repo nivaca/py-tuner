@@ -171,3 +171,37 @@ def test_the_program_quits_cleanly(tmp_path):
     done = subprocess.run([sys.executable, "-c", code, str(tmp_path / "a.wav")], capture_output=True, text=True,
                           timeout=60, env={**os.environ, "XDG_CONFIG_HOME": str(tmp_path / "config")})
     assert done.returncode == 0, done.stderr[-2000:]
+
+
+class FakeFork:
+    """A fork that records its notes, with no sound."""
+
+    def __init__(self):
+        self.playing = False
+        self.frequency = 0.0
+
+    def start(self, frequency):
+        self.playing, self.frequency = True, frequency
+
+    def stop(self):
+        self.playing = False
+
+
+def test_the_tuning_fork_sounds_steps_and_follows(make, monkeypatch):
+    from py_tuner import tone
+
+    monkeypatch.setattr(tone, "Fork", FakeFork)
+    win = make(window.Window, Settings(instrument="double-bass", string=1), save=False)
+    assert not win.fork_up.isVisibleTo(win)
+    win.fork_button.click()
+    assert win.fork.playing and win.fork.frequency == pytest.approx(55.0)
+    assert "A1" in win.status.text() and win.fork_up.isVisibleTo(win)
+    win.fork_up.click()
+    assert win.fork.frequency == pytest.approx(notes.frequency(34))
+    # otra cuerda fijada, y otro La
+    win.string_group.button(3).click()
+    assert win.fork.frequency == pytest.approx(notes.frequency(43))
+    win.a4.setValue(442.0)
+    assert win.fork.frequency == pytest.approx(notes.frequency(43, 442.0))
+    win.fork_button.click()
+    assert not win.fork.playing and not win.fork_down.isVisibleTo(win)

@@ -17,10 +17,10 @@ show this help and quit
 show the version and quit
 .TP
 .B mode
-gui (the window, default), tui (full\-screen terminal), cli (a line of text), tone (play a reference note), devices (list the inputs), instruments (list the tunings)
+gui (the window, default), tui (full\-screen terminal), cli (a line of text), tone (play a reference note), fork (a tuning fork: a note that sounds until Ctrl+C), devices (list the inputs), instruments (list the tunings)
 .TP
 .B NOTE
-tone: the note to play (e.g. E2), or a string number with \-\-instrument; A4 if none
+tone, fork: the note to play (e.g. E2), or a string number with \-\-instrument; A4 if none
 .TP
 .B \-a, \-\-a4
 reference A4 in Hz, 380 to 480 (default 440)
@@ -172,6 +172,12 @@ The response: normal, or steady (for the double bass)
 .TP
 .B p
 Play the reference tone: the locked string, or the note shown, or A4
+.TP
+.B k
+Start or stop the tuning fork: the note of the tone, sounding until it is stopped
+.TP
+.B [ / ]
+Move the tuning fork a semitone down / up
 .TP
 .B l
 The next language of the interface

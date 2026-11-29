@@ -5,6 +5,20 @@ AppImage, el wheel y el código, están en
 [Codeberg](https://codeberg.org/nivaca/py-tuner/releases) y en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Sin publicar
+
+Un diapasón.
+
+- Un diapasón, una nota que suena hasta que se detiene: el botón Diapasón
+  de la ventana (con ♭ y ♯ a su lado para moverlo un semitono), `k` en la
+  terminal (`[` y `]` lo mueven) y `py-tuner fork` en la línea de
+  órdenes, que suena hasta Ctrl+C. Empieza en la nota del tono de
+  referencia (la cuerda fija, o la nota que se muestra, o el La 4), sigue
+  a otra cuerda fijada, al La de referencia, a las desviaciones y a la
+  cejilla sin que el sonido se corte, y tiene dos armónicos débiles, para
+  que las cuerdas graves de un contrabajo se oigan en un altavoz pequeño.
+- El README nombra la tecla `r` de la terminal (la respuesta).
+
 ## 0.5.0 — 2026-11-28
 
 Las notas graves por un micrófono débil.

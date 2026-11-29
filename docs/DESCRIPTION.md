@@ -7,7 +7,7 @@ November 2026.  Its starting point was the study of FMIT (Free Music
 Instrument Tuner), the C++ and Qt tuner that Gilles Degottex wrote from
 2004; nothing of its code was copied, but reading it showed what a tuner
 needs and where its precision is lost.  Here I explain how it was made, in
-ten stages.
+eleven stages.
 
 py-tuner is free software, under the GNU General Public License, version 3
 or later.  It uses numpy (BSD licence) for the analysis, sounddevice (MIT
@@ -342,10 +342,42 @@ is shown 92 to 100 % of the time, in the bass's strings and in the
 chromatic mode; the room alone gives no pitch.
 
 
+11. A tuning fork
+-----------------
+
+The reference tone lasts three seconds and fades as a plucked string does,
+which is right for comparing a string by ear once, but short for tuning
+by it: the hands are on the peg while the tone dies.  So I added a
+tuning fork, a note that sounds until it is stopped.  In the window it is
+the Fork button, which stays pressed while it sounds, with ♭ and ♯ beside
+it to move it a semitone; in the terminal, `k` and the keys `[` and `]`;
+on the command line, `py-tuner fork`, which sounds until Ctrl+C.  It
+starts on the note the tone would play: the locked string, or else the
+note shown, or else A4.
+
+A tone that must last has to be made while it plays, not before.  The
+fork is a `Fork` in `tone.py`, which an output stream of sounddevice calls
+for each block of samples; it keeps its phase from one block to the next,
+so the frequency can change while it sounds (another string, a semitone,
+another A or a capo) without a click, and it rises and falls in 30 ms
+when it starts and stops.  The first idea was a loop of a second, but a
+loop holds a whole number of periods, and on E1 the nearest one is up to
+20 cents away, more than a tuner may err by.
+
+A real fork gives an almost pure sine, which on a laptop's loudspeaker is
+silent for the low strings of a bass: E1 is at 41 Hz.  The fork here has
+a second and a third harmonic, at 0.3 and 0.12 of the fundamental, which
+let the ear hear the note from them when the fundamental is lost, and
+still sound plain enough to hear the beats with a string.  The tuner goes
+on listening while the fork sounds, since one may want the needle and
+the ear together; the manual advises headphones, as the microphone hears
+the loudspeaker too.
+
+
 Testing
 -------
 
-The program has 231 tests, which run all at once with `tools/test.py`,
+The program has 239 tests, which run all at once with `tools/test.py`,
 each file in a process of its own, in about eight seconds.  Most of them
 measure: the open strings of the four instruments must come out within a
 tenth of a cent of their known pitch, with noise the mean error must stay
@@ -355,7 +387,9 @@ Others check the octave decision on a string whose odd partials are weak
 (the period alone reads it an octave up), the waits for a new note with and
 without a pluck, the strobe's bands moving one, two and four stripes per
 second for each cent and standing still on a stiff string in tune, the
-offsets, the capo and the transposition, the reference tone, a bass's low E
+offsets, the capo and the transposition, the reference tone, the tuning
+fork (its pitch on E1, a change of note without a click, its fades, the
+window's buttons, the terminal's keys and the command), a bass's low E
 through a phone's microphone (read within 0.2 s of the pluck and shown
 most of the time while it fades, and the room alone without a pitch), the
 low-pass, the noise floor (which learns the room, never a note, and lets through a tone 25 dB
@@ -379,5 +413,5 @@ guitar strings played; ran the command line with the computer's
 microphone; and ran the AppImage, which found the sound devices through its
 own PortAudio.  The real recordings, which cannot be distributed with it,
 measure it on this computer with `tools/evaluate.py`, with either
-response.  The program has 49 files of Python, around 9,450 lines, of
-which some 2,650 are tests.
+response.  The program has 49 files of Python, around 9,800 lines, of
+which some 2,750 are tests.

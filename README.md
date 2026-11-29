@@ -46,6 +46,8 @@ What it does
   nothing plays, are ignored.
 - Offsets of a few cents for any note, the names transposed for a
   transposing instrument, a capo, and a reference tone.
+- A tuning fork: the reference note sounds until it is stopped, and can be
+  moved a semitone at a time while it sounds.
 - Note names in English, Latin (Do Re Mi) or German (with H and B), with
   sharps, flats or both (F♯/G♭).
 - `py-tuner cli --file recording.wav` measures a WAV recording note by note.
@@ -92,6 +94,7 @@ Using it
     py-tuner tui          # the terminal
     py-tuner cli          # one line of text
     py-tuner tone E2      # play a reference note (or a string: -i guitar tone 1)
+    py-tuner fork A4      # a tuning fork: the note sounds until Ctrl+C
     py-tuner devices      # list the inputs
     py-tuner instruments  # list the instruments and tunings
 
@@ -129,9 +132,13 @@ In the terminal, the arrow keys change A4 (left and right by 0.1 Hz, up and
 down by 1 Hz), `0` puts it back to 440, `i` changes the instrument, `t` the
 tuning, `s` locks a string, `c` moves the capo, `n` the note names, `b`
 sharps, flats or both, `v` the view, `m` the strobe's mode, `h` the history,
-`f` the spectrum, `g` the needle's scale, `p` plays the reference tone, `l` the language, and `q` quits. In the
-window, a click on a string button locks that string, and a second click
-unlocks it; the Tone button plays the locked string, or the note shown.
+`f` the spectrum, `g` the needle's scale, `r` the response, `p` plays the
+reference tone, `k` starts or stops the tuning fork, `[` and `]` move it a
+semitone, `l` the language, and `q` quits. In the window, a click on a
+string button locks that string, and a second click unlocks it; the Tone
+button plays the locked string, or the note shown. The Fork button keeps
+that note sounding until it is pressed again, and while it sounds ♭ and ♯
+appear beside it to move it a semitone.
 
 
 Documentation

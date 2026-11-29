@@ -340,12 +340,12 @@
     <tr>cli: escribir la primera lectura estable y terminar</tr>
   </text>
   <text>
-    <en>gui (the window, default), tui (full-screen terminal), cli (a line of text), tone (play a reference note), devices (list the inputs), instruments (list the tunings)</en>
-    <tr>gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), tone (tocar una nota de referencia), devices (las entradas), instruments (las afinaciones)</tr>
+    <en>gui (the window, default), tui (full-screen terminal), cli (a line of text), tone (play a reference note), fork (a tuning fork: a note that sounds until Ctrl+C), devices (list the inputs), instruments (list the tunings)</en>
+    <tr>gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), tone (tocar una nota de referencia), fork (un diapasón: una nota que suena hasta Ctrl+C), devices (las entradas), instruments (las afinaciones)</tr>
   </text>
   <text>
-    <en>i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   f spectrum   g scale   r response   p tone   l language</en>
-    <tr>i instrumento   t afinación   s cuerda   c cejilla   n nombres   b alteraciones   v vista   m estroboscopio   h historia   f espectro   g escala   r respuesta   p tono   l idioma</tr>
+    <en>i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   f spectrum   g scale   r response   p tone   k fork   [ ] fork ±1   l language</en>
+    <tr>i instrumento   t afinación   s cuerda   c cejilla   n nombres   b alteraciones   v vista   m estroboscopio   h historia   f espectro   g escala   r respuesta   p tono   k diapasón   [ ] diapasón ±1   l idioma</tr>
   </text>
   <text>
     <en>ignore sounds quieter than this (default -60)</en>
@@ -672,8 +672,8 @@
     <tr>una cejilla en este traste sube todas las cuerdas</tr>
   </text>
   <text>
-    <en>a note is given only to tone</en>
-    <tr>solo tone recibe una nota</tr>
+    <en>a note is given only to tone and fork</en>
+    <tr>solo tone y fork reciben una nota</tr>
   </text>
   <text>
     <en>cannot play the tone: {error}</en>
@@ -708,8 +708,8 @@
     <tr>el estroboscopio: vernier (la parcial más clara a tres velocidades) o harmonics (las parciales 1, 2 y 3)</tr>
   </text>
   <text>
-    <en>tone: the note to play (e.g. E2), or a string number with --instrument; A4 if none</en>
-    <tr>tone: la nota que se toca (p. ej. E2), o un número de cuerda con --instrument; el La 4 si no se da</tr>
+    <en>tone, fork: the note to play (e.g. E2), or a string number with --instrument; A4 if none</en>
+    <tr>tone, fork: la nota que se toca (p. ej. E2), o un número de cuerda con --instrument; el La 4 si no se da</tr>
   </text>
   <text>
     <en>transposed {semitones}</en>
@@ -810,5 +810,33 @@
   <text>
     <en>steady</en>
     <tr>estable</tr>
+  </text>
+  <text>
+    <en>Fork</en>
+    <tr>Diapasón</tr>
+  </text>
+  <text>
+    <en>A tuning fork: the note of the tone, sounding until you stop it</en>
+    <tr>Un diapasón: la nota del tono, que suena hasta que se detiene</tr>
+  </text>
+  <text>
+    <en>The tuning fork a semitone down</en>
+    <tr>El diapasón un semitono abajo</tr>
+  </text>
+  <text>
+    <en>The tuning fork a semitone up</en>
+    <tr>El diapasón un semitono arriba</tr>
+  </text>
+  <text>
+    <en>Tuning fork: {note}, {frequency} Hz</en>
+    <tr>Diapasón: {note}, {frequency} Hz</tr>
+  </text>
+  <text>
+    <en>Start or stop the tuning fork: the note of the tone, sounding until it is stopped</en>
+    <tr>Hacer sonar o callar el diapasón: la nota del tono, que suena hasta que se detiene</tr>
+  </text>
+  <text>
+    <en>Move the tuning fork a semitone down / up</en>
+    <tr>Bajar / subir el diapasón un semitono</tr>
   </text>
 </interface>

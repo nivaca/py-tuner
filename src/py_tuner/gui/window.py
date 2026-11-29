@@ -275,6 +275,27 @@ class Window(QMainWindow):
         self.tone_button.setToolTip(tr("Play the note: the locked string, or the note shown, or A4"))
         self.tone_button.clicked.connect(self.play_tone)
         top.addWidget(self.tone_button)
+        # el diapasón: un botón que se queda hundido mientras suena, y un semitono abajo y arriba
+        self.fork = None  # (tone.Fork, que se crea la primera vez que suena)
+        self.fork_midi = 69
+        self.fork_button = QToolButton()
+        self.fork_button.setText(tr("Fork"))
+        self.fork_button.setCheckable(True)
+        self.fork_button.setToolTip(tr("A tuning fork: the note of the tone, sounding until you stop it"))
+        self.fork_button.toggled.connect(self.toggle_fork)
+        self.fork_down = QToolButton()
+        self.fork_down.setText("♭")
+        self.fork_down.setToolTip(tr("The tuning fork a semitone down"))
+        self.fork_down.clicked.connect(lambda: self.step_fork(-1))
+        self.fork_up = QToolButton()
+        self.fork_up.setText("♯")
+        self.fork_up.setToolTip(tr("The tuning fork a semitone up"))
+        self.fork_up.clicked.connect(lambda: self.step_fork(1))
+        for b in (self.fork_button, self.fork_down, self.fork_up):
+            top.addWidget(b)
+        # (♭ y ♯ aparecen solo mientras suena: la barra no se alarga)
+        self.fork_down.setVisible(False)
+        self.fork_up.setVisible(False)
         top.addWidget(gear)
         layout.addLayout(top)
 
@@ -417,6 +438,9 @@ class Window(QMainWindow):
             self.restart()
         elif self.live is not None:
             self.live.configure(new)
+        # el diapasón sigue al La, a las desviaciones y a la cejilla
+        if self.fork_playing:
+            self.fork.frequency = self.tuner().target_frequency(self.fork_midi)
 
     def instrument_changed(self) -> None:
         if self._loading:
@@ -432,6 +456,10 @@ class Window(QMainWindow):
 
     def string_clicked(self, index: int) -> None:
         self.change(string=None if self._s.string == index else index)
+        # el diapasón que suena pasa a la cuerda fijada
+        if self.fork_playing and self._s.string is not None:
+            self.fork_midi = self.tuner().string_midis[self._s.string]
+            self.sound_fork()
 
     def open_settings(self) -> None:
         dlg = SettingsDialog(self._s, self)
@@ -459,7 +487,8 @@ class Window(QMainWindow):
             self.status.setText(tr("Cannot open the input: {error}", error=exc))
             return False
         name = getattr(source, "device_name", None) or self.file or "input"
-        self.status.setText(f"{name} · {source.rate} Hz")
+        self.input_text = f"{name} · {source.rate} Hz"
+        self.status.setText(self.input_text)
         return True
 
     def restart(self) -> None:
@@ -470,6 +499,8 @@ class Window(QMainWindow):
 
     def closeEvent(self, event) -> None:
         self.timer.stop()
+        if self.fork_playing:
+            self.fork.stop()
         if self.live is not None:
             self.live.stop()
         super().closeEvent(event)
@@ -477,17 +508,10 @@ class Window(QMainWindow):
     def play_tone(self) -> None:
         """Plays the locked string, or else the note shown, or else A4 (as pianito's tone, by Axel Stevens)."""
         from .. import tone
-        from ..tuner import Tuner
 
         s = self._s
-        tuner = self.live.tuner if self.live is not None else Tuner(s, 48000)
-        shown = getattr(self, "shown", None)
-        if s.string is not None and tuner.string_midis and s.string < len(tuner.string_midis):
-            midi = tuner.string_midis[s.string]
-        elif shown is not None and shown.active:
-            midi = shown.target_midi
-        else:
-            midi = 69
+        tuner = self.tuner()
+        midi = tone.target_midi(s, tuner, getattr(self, "shown", None))
         freq = tuner.target_frequency(midi)
         try:
             tone.play(freq)
@@ -495,6 +519,52 @@ class Window(QMainWindow):
             self.status.setText(tr("cannot play the tone: {error}", error=exc))
             return
         self.status.setText(tr("{note}: {frequency} Hz", note=display.note_full(midi, s),
+                               frequency=display.freq_text(freq)))
+
+    def tuner(self):
+        """The tuner running, or one made for the settings (the targets are the same)."""
+        from ..tuner import Tuner
+
+        return self.live.tuner if self.live is not None else Tuner(self._s, 48000)
+
+    @property
+    def fork_playing(self) -> bool:
+        return self.fork is not None and self.fork.playing
+
+    def toggle_fork(self, on: bool) -> None:
+        """Starts the tuning fork on the note of the tone, or stops it."""
+        from .. import tone
+
+        self.fork_down.setVisible(on)
+        self.fork_up.setVisible(on)
+        if not on:
+            if self.fork_playing:
+                self.fork.stop()
+                # (la barra de estado vuelve a decir la entrada)
+                self.status.setText(getattr(self, "input_text", ""))
+            return
+        self.fork = self.fork or tone.Fork()
+        self.fork_midi = tone.target_midi(self._s, self.tuner(), getattr(self, "shown", None))
+        self.sound_fork()
+
+    def step_fork(self, semitones: int) -> None:
+        from .. import tone
+
+        if self.fork_playing:
+            self.fork_midi = tone.step(self.fork_midi, semitones)
+            self.sound_fork()
+
+    def sound_fork(self) -> None:
+        """Sounds the fork at its note, tuned as the tuner tunes it, and says which in the status bar."""
+        freq = self.tuner().target_frequency(self.fork_midi)
+        try:
+            self.fork.start(freq)
+        except Exception as exc:  # noqa: BLE001 (PortAudio levanta varios tipos)
+            self.status.setText(tr("cannot play the tone: {error}", error=exc))
+            # (sin salida, el botón vuelve a su sitio)
+            self.fork_button.setChecked(False)
+            return
+        self.status.setText(tr("Tuning fork: {note}, {frequency} Hz", note=display.note_full(self.fork_midi, self._s),
                                frequency=display.freq_text(freq)))
 
     # --- la pantalla ---

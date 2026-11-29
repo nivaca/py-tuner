@@ -5,6 +5,20 @@ the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-tuner/releases) and
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Unreleased
+
+A tuning fork.
+
+- A tuning fork, a note that sounds until it is stopped: the Fork button
+  in the window (with ♭ and ♯ beside it to move it a semitone), `k` in the
+  terminal (`[` and `]` move it), and `py-tuner fork` on the command line,
+  which sounds until Ctrl+C. It starts on the note of the reference tone
+  (the locked string, or the note shown, or A4), follows another string
+  locked, the reference A, the offsets and the capo without a break in the
+  sound, and has two weak harmonics, so that the low strings of a double
+  bass are heard through a small loudspeaker.
+- The README lists the `r` key of the terminal (the response).
+
 ## 0.5.0 — 2026-11-28
 
 Low notes through a weak microphone.

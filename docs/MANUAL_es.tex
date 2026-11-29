@@ -257,6 +257,7 @@ Desde el menú, \menu{py-tuner} abre la ventana. Desde una terminal:
 \texttt{py-tuner tui} & la interfaz de terminal (sección~\ref{sec:tui})\\
 \texttt{py-tuner cli} & una línea de texto (sección~\ref{sec:cli})\\
 \texttt{py-tuner tone E2} & una nota de referencia (sección~\ref{sec:tone})\\
+\texttt{py-tuner fork A4} & un diapasón (sección~\ref{sec:fork})\\
 \texttt{py-tuner devices} & la lista de entradas de sonido\\
 \texttt{py-tuner instruments} & la lista de instrumentos y afinaciones\\
 \end{tabular}
@@ -527,6 +528,35 @@ lo mismo en la terminal. En la línea de órdenes:
 \texttt{py-tuner tone -a 442}\quad(el La 4 a 442~Hz)
 \end{quote}
 
+\section{El diapasón}
+\label{sec:fork}
+
+\index{diapasón}%
+El tono de unos segundos se apaga como una cuerda. El diapasón deja la nota
+sonando hasta que se detiene: las manos quedan libres para afinar mientras
+se la oye, y se oyen los batidos entre la cuerda y el diapasón hacerse
+lentos hasta parar. Es casi un seno puro, con dos armónicos débiles que
+dejan oír una nota grave en un altavoz pequeño.
+
+\menu{Diapasón}, en la ventana, lo hace sonar en la nota que tocaría el
+tono (la cuerda fija, o si no la nota que se muestra, o si no el La 4) y se
+queda hundido mientras suena; otro clic lo calla. Mientras suena,
+aparecen a su lado \menu{$\flat$} y \menu{$\sharp$}, que lo bajan y lo suben un semitono,
+y un clic en el botón de una cuerda lo lleva a esa cuerda. Sigue al La de
+referencia, a las desviaciones y a la cejilla en el acto, sin que el sonido
+se corte. En la terminal, \key{k} lo hace sonar y lo calla, y \key{[} y
+\key{]} lo mueven. En la línea de órdenes suena hasta Ctrl+C:
+
+\begin{quote}
+\texttt{py-tuner fork}\quad(el La 4)\\
+\texttt{py-tuner fork -i double-bass 1}\quad(la cuerda más grave, Mi 1)\\
+\texttt{py-tuner fork -a 415 A4}\quad(el La 4 a 415~Hz)
+\end{quote}
+
+\noindent El afinador sigue escuchando mientras suena el diapasón; si el
+micrófono oye el altavoz, la aguja muestra el diapasón además de la cuerda,
+y conviene usar audífonos.
+
 \section{Configuración}
 \label{sec:settings}
 
@@ -604,6 +634,8 @@ Tecla & Lo que hace\\
 \key{g} & La escala de la aguja: lineal, o fina (el centro abierto) \\
 \key{r} & La respuesta: normal, o estable (para el contrabajo) \\
 \key{p} & Tocar el tono de referencia: la cuerda fija, o la nota que se muestra, o el La 4 \\
+\key{k} & Hacer sonar o callar el diapasón: la nota del tono, que suena hasta que se detiene \\
+\key{[} / \key{]} & Bajar / subir el diapasón un semitono \\
 \key{l} & El idioma siguiente de la interfaz \\
 \bottomrule
 \end{longtable}

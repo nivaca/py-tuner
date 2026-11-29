@@ -179,3 +179,27 @@ def test_scale_spectrum_and_noise_options():
 def test_response_option():
     assert parse("--response", "steady").response == "steady"
     assert parse().response == "normal"
+
+
+def test_fork_command_sounds_until_stopped(monkeypatch, capsys):
+    import time
+
+    from py_tuner import tone
+
+    events = []
+
+    class FakeFork:
+        def start(self, f):
+            events.append(("start", round(f, 3)))
+
+        def stop(self):
+            events.append(("stop",))
+
+    def interrupt(seconds):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(tone, "Fork", FakeFork)
+    monkeypatch.setattr(time, "sleep", interrupt)
+    assert app.main(["fork", "-i", "double-bass", "1"]) == 0
+    assert events == [("start", 41.203), ("stop",)]
+    assert "E1" in capsys.readouterr().out

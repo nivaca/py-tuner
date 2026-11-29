@@ -22,7 +22,7 @@ from .tuner import LiveTuner, Reading
 # La ayuda de las teclas, en dos mitades (en inglés: las claves de su traducción)
 KEYS = ("q quit   ←→ A4 ±0.1 Hz   ↑↓ A4 ±1 Hz   0 A4 = 440",
         "i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   "
-        "f spectrum   g scale   r response   p tone   l language")
+        "f spectrum   g scale   r response   p tone   k fork   [ ] fork ±1   l language")
 
 # Las teclas, una por fila, para la página de manual y el manual (en inglés: las claves de su traducción)
 KEY_ROWS = (
@@ -43,6 +43,8 @@ KEY_ROWS = (
     ("g", "The needle's scale: linear, or fine (the centre spread out)"),
     ("r", "The response: normal, or steady (for the double bass)"),
     ("p", "Play the reference tone: the locked string, or the note shown, or A4"),
+    ("k", "Start or stop the tuning fork: the note of the tone, sounding until it is stopped"),
+    ("[ / ]", "Move the tuning fork a semitone down / up"),
     ("l", "The next language of the interface"),
 )
 
@@ -175,6 +177,8 @@ class App:
         self.needle: float | None = None  # where the needle is drawn, which follows the reading with some lag
         self.sampled = 0.0
         self.message = ""
+        self.fork = None  # el diapasón (tone.Fork), que se crea la primera vez que suena
+        self.fork_midi = 69
         self.last = time.monotonic()
         curses.curs_set(0)
         screen.nodelay(True)
@@ -230,6 +234,10 @@ class App:
             if count:
                 nxt = 0 if s.string is None else s.string + 1
                 self.change(string=None if nxt >= count else nxt)
+                # el diapasón que suena pasa a la cuerda fijada
+                if self.fork_playing and self.s.string is not None:
+                    self.fork_midi = self.live.tuner.string_midis[self.s.string]
+                    self.sound_fork()
         elif ch == ord("n"):
             systems = notes.NAME_SYSTEMS
             self.change(names=systems[(systems.index(s.names) + 1) % len(systems)])
@@ -262,19 +270,48 @@ class App:
             self.change(response=kinds[(kinds.index(s.response) + 1) % len(kinds)])
         elif ch == ord("p"):
             self.play_tone()
+        elif ch == ord("k"):
+            self.toggle_fork()
+        elif ch in (ord("["), ord("]")) and self.fork_playing:
+            from . import tone
+
+            self.fork_midi = tone.step(self.fork_midi, 1 if ch == ord("]") else -1)
+            self.sound_fork()
         return True
+
+    @property
+    def fork_playing(self) -> bool:
+        return self.fork is not None and self.fork.playing
+
+    def toggle_fork(self) -> None:
+        """The tuning fork: it starts on the note of the tone, or stops."""
+        from . import tone
+
+        if self.fork_playing:
+            self.fork.stop()
+            self.message = ""
+            return
+        self.fork = self.fork or tone.Fork()
+        self.fork_midi = tone.target_midi(self.s, self.live.tuner, self.live.reading)
+        self.sound_fork()
+
+    def sound_fork(self) -> None:
+        """Sounds the fork at its note, tuned as the tuner tunes it, and says which."""
+        freq = self.live.tuner.target_frequency(self.fork_midi)
+        try:
+            self.fork.start(freq)
+        except Exception as exc:  # noqa: BLE001 (PortAudio levanta varios tipos)
+            self.message = tr("cannot play the tone: {error}", error=exc)
+            return
+        self.message = tr("Tuning fork: {note}, {frequency} Hz", note=display.note_full(self.fork_midi, self.s),
+                          frequency=display.freq_text(freq))
 
     def play_tone(self) -> None:
         """The reference tone: the locked string, or the note shown, or A4."""
         from . import tone
 
-        s, r, tuner = self.s, self.live.reading, self.live.tuner
-        if s.string is not None and tuner.string_midis and s.string < len(tuner.string_midis):
-            midi = tuner.string_midis[s.string]
-        elif r.active:
-            midi = r.target_midi
-        else:
-            midi = 69
+        s, tuner = self.s, self.live.tuner
+        midi = tone.target_midi(s, tuner, self.live.reading)
         freq = tuner.target_frequency(midi)
         try:
             tone.play(freq)
@@ -298,6 +335,9 @@ class App:
     def draw(self) -> None:
         r = self.live.reading
         s = self.s
+        # el diapasón sigue al La y a las desviaciones de las notas, si cambian mientras suena
+        if self.fork_playing:
+            self.fork.frequency = self.live.tuner.target_frequency(self.fork_midi)
         now = time.monotonic()
         model = self.strobe.advance(r.cents if r.active else None, now - self.last)
         # las bandas del estroboscopio de verdad (strobe.py), si las hay; si no, el modelo
@@ -419,10 +459,20 @@ def run(s: Settings, file: str | None = None) -> int:
     except Exception as exc:  # noqa: BLE001 (PortAudio levanta varios tipos)
         print("py-tuner: " + tr("cannot open the input: {error}", error=exc), file=sys.stderr)
         return 1
+    app = None
+
+    def main(scr) -> None:
+        nonlocal app
+        app = App(scr, live)
+        app.loop()
+
     try:
-        curses.wrapper(lambda scr: App(scr, live).loop())
+        curses.wrapper(main)
     except KeyboardInterrupt:
         pass
     finally:
+        # (el diapasón no sigue sonando después de salir)
+        if app is not None and app.fork_playing:
+            app.fork.stop()
         live.stop()
     return 0
