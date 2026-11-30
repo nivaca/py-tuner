@@ -136,7 +136,7 @@ sharps, flats or both, `v` the view, `m` the strobe's mode, `h` the history,
 reference tone, `k` starts or stops the tuning fork, `[` and `]` move it a
 semitone and `{` and `}` an octave, `l` the language, and `q` quits. In
 the window, a click on a string button locks that string, and a second
-click unlocks it; the loudspeaker button plays the locked string, or the
+click unlocks it; the button with a quarter note plays the locked string, or the
 note shown. The tuning-fork button keeps that note sounding until it is
 pressed again; while it sounds, a row under the top bar lets you choose
 its note and octave, or move it a semitone with ♭ and ♯. The gear opens

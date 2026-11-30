@@ -1,4 +1,4 @@
-# py-tuner 0.6.0: descripción
+# py-tuner 0.6.1: descripción
 
 ## Análisis
 

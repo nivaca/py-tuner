@@ -1,4 +1,4 @@
-"""Los íconos de los botones: el tono (un altavoz), el diapasón y la configuración (una rueda dentada).
+"""Los íconos de los botones: el tono (una negra), el diapasón y la configuración (una rueda dentada).
 
 Son dibujos propios en SVG, de 24 por 24, que se pintan con el color del texto de la paleta: siguen el tema
 claro u oscuro del escritorio. La versión para Android tiene los mismos trazos.
@@ -12,10 +12,9 @@ from PySide6.QtSvg import QSvgRenderer
 
 # Los trazos, con {color} en lugar del color
 SVG = {
-    # un altavoz y dos ondas
-    "tone": ('<path d="M3 9h4l5-4v14l-5-4H3z" fill="{color}"/>'
-             '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="{color}" '
-             'stroke-width="2" stroke-linecap="round"/>'),
+    # una negra: la cabeza ovalada e inclinada, y la plica hacia arriba
+    "tone": ('<path d="M5.05 18.44A4.2 3.2 -20 1 1 12.95 15.56A4.2 3.2 -20 1 1 5.05 18.44Z" fill="{color}"/>'
+             '<path d="M11.2 16V3h2v13z" fill="{color}"/>'),
     # el diapasón: dos ramas que se juntan en una curva, y el mango
     "fork": ('<path d="M8 2v8.5a4 4 0 0 0 8 0V2M12 14.5V22" fill="none" stroke="{color}" stroke-width="2.4" '
              'stroke-linecap="round"/>'),

@@ -138,7 +138,7 @@ modo del estroboscopio, `h` la historia, `f` el espectro, `g` la escala de
 la aguja, `r` la respuesta, `p` toca el tono de referencia, `k` hace sonar
 o calla el diapasón, `[` y `]` lo mueven un semitono y `{` y `}` una
 octava, `l` el idioma, y `q` sale. En la ventana, un clic en el botón de
-una cuerda la fija, y otro la suelta; el botón del altavoz toca la cuerda
+una cuerda la fija, y otro la suelta; el botón de la negra toca la cuerda
 fija, o la nota que se muestra. El botón del diapasón deja sonando esa
 nota hasta que se pulsa otra vez; mientras suena, una fila bajo la barra
 de arriba deja elegir su nota y su octava, o moverlo un semitono con ♭ y

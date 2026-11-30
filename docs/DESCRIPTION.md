@@ -358,7 +358,7 @@ on the command line, `py-tuner fork`, which sounds until Ctrl+C.  It
 starts on the note the tone would play: the locked string, or else the
 note shown, or else A4.  The buttons of the tone, the fork and the
 settings, which had been words, became icons drawn for the program (a
-loudspeaker, a tuning fork, a gear), painted in the colour of the
+quarter note, a tuning fork, a gear), painted in the colour of the
 desktop's text.
 
 A tone that must last has to be made while it plays, not before.  The
