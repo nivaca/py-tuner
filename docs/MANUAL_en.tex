@@ -510,7 +510,7 @@ terminal, \key{c} moves the capo.
 To tune by ear, py-tuner can play the note through the computer's sound, as
 pianito (Axel Stevens) does: a plucked string of a few seconds, at the
 exact frequency aimed at, with the reference A, the offset of the note and
-the capo. \menu{Tone}, in the window, plays the locked string, or else the
+the capo. The button with a loudspeaker, in the window, plays the locked string, or else the
 note shown, or else A4; \key{p} does the same in the terminal. On the
 command line:
 
@@ -530,13 +530,17 @@ listening to it, and the beats between the string and the fork can be heard
 slow down and stop. It is almost a pure sine, with two weak harmonics that
 let a low note be heard through a small loudspeaker.
 
-\menu{Fork}, in the window, starts it on the note the tone would play (the
-locked string, or else the note shown, or else A4) and stays pressed while
-it sounds; a second click stops it. While it sounds, \menu{$\flat$} and
-\menu{$\sharp$} appear beside it and move it a semitone down and up, and a click on a
-string button moves it to that string. It follows the reference A, the
+In the window, the button with a tuning fork, beside the loudspeaker of
+the tone, starts it on the note the tone would play (the locked string, or
+else the note shown, or else A4) and stays pressed while it sounds; a
+second click stops it. While it sounds, a row under the top bar shows its
+note and its octave, which can be chosen there (A, A$\sharp$, B\elipsis, and
+the octave from 0 to 8), and \menu{$\flat$} and \menu{$\sharp$} move it a
+semitone down and up; a click on a string button moves it to that
+string. The names follow the settings, transposed as the names shown are. It follows the reference A, the
 offsets and the capo at once, without a break in the sound. In the
-terminal, \key{k} starts and stops it, and \key{[} and \key{]} move it. On
+terminal, \key{k} starts and stops it, \key{[} and \key{]} move it a
+semitone, and \key{\{} and \key{\}} an octave. On
 the command line, it sounds until Ctrl+C:
 
 \begin{quote}
@@ -553,7 +557,7 @@ string, and headphones are better.
 \label{sec:settings}
 
 \index{settings}%
-\menu{Settings\elipsis} opens the less frequent settings:
+The button with a gear (\menu{Settings\elipsis}) opens the less frequent settings:
 
 \shot{settings_en}{0.6}{The settings}
 
@@ -627,6 +631,7 @@ Key & What it does\\
 \key{p} & Play the reference tone: the locked string, or the note shown, or A4 \\
 \key{k} & Start or stop the tuning fork: the note of the tone, sounding until it is stopped \\
 \key{[} / \key{]} & Move the tuning fork a semitone down / up \\
+\key{\{} / \key{\}} & Move the tuning fork an octave down / up \\
 \key{l} & The next language of the interface \\
 \bottomrule
 \end{longtable}

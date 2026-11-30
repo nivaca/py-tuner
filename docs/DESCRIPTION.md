@@ -349,11 +349,17 @@ The reference tone lasts three seconds and fades as a plucked string does,
 which is right for comparing a string by ear once, but short for tuning
 by it: the hands are on the peg while the tone dies.  So I added a
 tuning fork, a note that sounds until it is stopped.  In the window it is
-the Fork button, which stays pressed while it sounds, with ♭ and ♯ beside
-it to move it a semitone; in the terminal, `k` and the keys `[` and `]`;
+a button with a tuning fork, which stays pressed while it sounds, and a
+row of controls that shows while it sounds, to choose its note (A, A♯,
+B...) and its octave, or to move it a semitone with ♭ and ♯; in the
+terminal, `k`, the keys `[` and `]` (a semitone) and `{` and `}` (an
+octave);
 on the command line, `py-tuner fork`, which sounds until Ctrl+C.  It
 starts on the note the tone would play: the locked string, or else the
-note shown, or else A4.
+note shown, or else A4.  The buttons of the tone, the fork and the
+settings, which had been words, became icons drawn for the program (a
+loudspeaker, a tuning fork, a gear), painted in the colour of the
+desktop's text.
 
 A tone that must last has to be made while it plays, not before.  The
 fork is a `Fork` in `tone.py`, which an output stream of sounddevice calls
@@ -377,7 +383,7 @@ the loudspeaker too.
 Testing
 -------
 
-The program has 239 tests, which run all at once with `tools/test.py`,
+The program has 240 tests, which run all at once with `tools/test.py`,
 each file in a process of its own, in about eight seconds.  Most of them
 measure: the open strings of the four instruments must come out within a
 tenth of a cent of their known pitch, with noise the mean error must stay
@@ -413,5 +419,5 @@ guitar strings played; ran the command line with the computer's
 microphone; and ran the AppImage, which found the sound devices through its
 own PortAudio.  The real recordings, which cannot be distributed with it,
 measure it on this computer with `tools/evaluate.py`, with either
-response.  The program has 49 files of Python, around 9,800 lines, of
-which some 2,750 are tests.
+response.  The program has 50 files of Python, around 9,950 lines, of
+which some 2,800 are tests.

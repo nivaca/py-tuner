@@ -9,14 +9,17 @@ the wheel and the source, are on
 
 A tuning fork.
 
-- A tuning fork, a note that sounds until it is stopped: the Fork button
-  in the window (with ♭ and ♯ beside it to move it a semitone), `k` in the
-  terminal (`[` and `]` move it), and `py-tuner fork` on the command line,
+- A tuning fork, a note that sounds until it is stopped: the tuning-fork
+  button in the window, with a row to choose its note (A, A♯, B...) and
+  its octave, or move it a semitone with ♭ and ♯; `k` in the terminal
+  (`[` and `]` move it a semitone, `{` and `}` an octave); and `py-tuner fork` on the command line,
   which sounds until Ctrl+C. It starts on the note of the reference tone
   (the locked string, or the note shown, or A4), follows another string
   locked, the reference A, the offsets and the capo without a break in the
   sound, and has two weak harmonics, so that the low strings of a double
   bass are heard through a small loudspeaker.
+- The buttons of the tone, the fork and the settings are icons: a
+  loudspeaker, a tuning fork and a gear.
 - The README lists the `r` key of the terminal (the response).
 
 ## 0.5.0 — 2026-11-28

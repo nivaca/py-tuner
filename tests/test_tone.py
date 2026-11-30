@@ -69,3 +69,10 @@ def test_the_note_of_the_tone():
     shown = Reading(frequency=82.5, target_midi=52, target_frequency=82.41)
     assert tone.target_midi(free, Tuner(free, 48000), shown) == 52
     assert tone.target_midi(free, Tuner(free, 48000)) == 69
+
+
+def test_the_fork_note_as_written():
+    assert tone.written(69) == (9, 4) and tone.written(28) == (4, 1)
+    # un instrumento en si bemol: lo que suena como La 4 se escribe Si 4
+    assert tone.written(69, 2) == (11, 4) and tone.sounding(11, 4, 2) == 69
+    assert tone.sounding(0, 0) == tone.FORK_LOW and tone.sounding(11, 8) == tone.FORK_HIGH

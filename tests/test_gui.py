@@ -192,10 +192,11 @@ def test_the_tuning_fork_sounds_steps_and_follows(make, monkeypatch):
 
     monkeypatch.setattr(tone, "Fork", FakeFork)
     win = make(window.Window, Settings(instrument="double-bass", string=1), save=False)
-    assert not win.fork_up.isVisibleTo(win)
+    assert not win.fork_bar.isVisibleTo(win)
     win.fork_button.click()
     assert win.fork.playing and win.fork.frequency == pytest.approx(55.0)
-    assert "A1" in win.status.text() and win.fork_up.isVisibleTo(win)
+    assert "A1" in win.status.text() and win.fork_bar.isVisibleTo(win)
+    assert (win.fork_note.currentText(), win.fork_octave.value()) == ("A", 1)
     win.fork_up.click()
     assert win.fork.frequency == pytest.approx(notes.frequency(34))
     # otra cuerda fijada, y otro La
@@ -203,5 +204,9 @@ def test_the_tuning_fork_sounds_steps_and_follows(make, monkeypatch):
     assert win.fork.frequency == pytest.approx(notes.frequency(43))
     win.a4.setValue(442.0)
     assert win.fork.frequency == pytest.approx(notes.frequency(43, 442.0))
+    # la nota y la octava elegidas: Do sostenido 3
+    win.fork_note.setCurrentIndex(1)
+    win.fork_octave.setValue(3)
+    assert win.fork.frequency == pytest.approx(notes.frequency(49, 442.0))
     win.fork_button.click()
-    assert not win.fork.playing and not win.fork_down.isVisibleTo(win)
+    assert not win.fork.playing and not win.fork_bar.isVisibleTo(win)

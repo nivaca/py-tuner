@@ -518,7 +518,7 @@ en la terminal, \key{c} mueve la cejilla.
 Para afinar de oído, py-tuner puede tocar la nota por el sonido del
 computador, como lo hace pianito (Axel Stevens): una cuerda pulsada de unos
 segundos, a la frecuencia exacta que se busca, con el La de referencia, la
-desviación de la nota y la cejilla. \menu{Tono}, en la ventana, toca la
+desviación de la nota y la cejilla. El botón con un altavoz, en la ventana, toca la
 cuerda fija, o si no la nota que se muestra, o si no el La 4; \key{p} hace
 lo mismo en la terminal. En la línea de órdenes:
 
@@ -538,14 +538,17 @@ se la oye, y se oyen los batidos entre la cuerda y el diapasón hacerse
 lentos hasta parar. Es casi un seno puro, con dos armónicos débiles que
 dejan oír una nota grave en un altavoz pequeño.
 
-\menu{Diapasón}, en la ventana, lo hace sonar en la nota que tocaría el
-tono (la cuerda fija, o si no la nota que se muestra, o si no el La 4) y se
-queda hundido mientras suena; otro clic lo calla. Mientras suena,
-aparecen a su lado \menu{$\flat$} y \menu{$\sharp$}, que lo bajan y lo suben un semitono,
-y un clic en el botón de una cuerda lo lleva a esa cuerda. Sigue al La de
+En la ventana, el botón con un diapasón, junto al altavoz del tono, lo
+hace sonar en la nota que tocaría el tono (la cuerda fija, o si no la nota
+que se muestra, o si no el La 4) y se queda hundido mientras suena; otro
+clic lo calla. Mientras suena, una fila bajo la barra de arriba muestra su
+nota y su octava, que pueden elegirse allí (La, La$\sharp$, Si\elipsis, y la
+octava de 0 a 8), y \menu{$\flat$} y \menu{$\sharp$} lo bajan y lo suben un
+semitono; un clic en el botón de una cuerda lo lleva a esa cuerda. Los
+nombres siguen la configuración, transpuestos como los que se muestran. Sigue al La de
 referencia, a las desviaciones y a la cejilla en el acto, sin que el sonido
-se corte. En la terminal, \key{k} lo hace sonar y lo calla, y \key{[} y
-\key{]} lo mueven. En la línea de órdenes suena hasta Ctrl+C:
+se corte. En la terminal, \key{k} lo hace sonar y lo calla, \key{[} y
+\key{]} lo mueven un semitono, y \key{\{} y \key{\}} una octava. En la línea de órdenes suena hasta Ctrl+C:
 
 \begin{quote}
 \texttt{py-tuner fork}\quad(el La 4)\\
@@ -561,7 +564,7 @@ y conviene usar audífonos.
 \label{sec:settings}
 
 \index{configuración}%
-\menu{Configuración\elipsis} abre los ajustes menos frecuentes:
+El botón con una rueda dentada (\menu{Configuración\elipsis}) abre los ajustes menos frecuentes:
 
 \shot{settings_es}{0.6}{La configuración}
 
@@ -636,6 +639,7 @@ Tecla & Lo que hace\\
 \key{p} & Tocar el tono de referencia: la cuerda fija, o la nota que se muestra, o el La 4 \\
 \key{k} & Hacer sonar o callar el diapasón: la nota del tono, que suena hasta que se detiene \\
 \key{[} / \key{]} & Bajar / subir el diapasón un semitono \\
+\key{\{} / \key{\}} & Bajar / subir el diapasón una octava \\
 \key{l} & El idioma siguiente de la interfaz \\
 \bottomrule
 \end{longtable}

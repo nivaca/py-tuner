@@ -13,8 +13,8 @@ import sys
 import time
 from dataclasses import replace
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QFont, QKeySequence
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QFont, QKeySequence, QPalette
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QMainWindow, QMenu,
                                QMessageBox, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget)
@@ -24,6 +24,7 @@ from .. import settings as settings_mod
 from ..interface import tr
 from ..settings import Settings
 from ..tuner import LiveTuner, Reading
+from . import icons
 from .widgets import GREEN, Level, Needle, Spectrum, Strobe, Trace, deviation_color
 
 # Los textos de las listas, en inglés (las claves de su traducción)
@@ -259,8 +260,10 @@ class Window(QMainWindow):
             act = menu.addAction(f"{hz:g} Hz")
             act.triggered.connect(lambda _=False, hz=hz: self.a4.setValue(hz))
         presets.setMenu(menu)
+        ink = self.palette().color(QPalette.ColorRole.ButtonText)
         gear = QToolButton()
-        gear.setText(tr("Settings…"))
+        gear.setIcon(icons.icon("settings", ink))
+        gear.setToolTip(tr("Settings…"))
         gear.clicked.connect(self.open_settings)
         top.addWidget(QLabel(tr("Instrument")))
         top.addWidget(self.instrument)
@@ -271,18 +274,36 @@ class Window(QMainWindow):
         top.addWidget(presets)
         top.addSpacing(12)
         self.tone_button = QToolButton()
-        self.tone_button.setText(tr("Tone"))
+        self.tone_button.setIcon(icons.icon("tone", ink))
         self.tone_button.setToolTip(tr("Play the note: the locked string, or the note shown, or A4"))
         self.tone_button.clicked.connect(self.play_tone)
         top.addWidget(self.tone_button)
-        # el diapasón: un botón que se queda hundido mientras suena, y un semitono abajo y arriba
+        # el diapasón: un botón que se queda hundido mientras suena
         self.fork = None  # (tone.Fork, que se crea la primera vez que suena)
         self.fork_midi = 69
         self.fork_button = QToolButton()
-        self.fork_button.setText(tr("Fork"))
+        self.fork_button.setIcon(icons.icon("fork", ink))
         self.fork_button.setCheckable(True)
         self.fork_button.setToolTip(tr("A tuning fork: the note of the tone, sounding until you stop it"))
         self.fork_button.toggled.connect(self.toggle_fork)
+        top.addWidget(self.fork_button)
+        top.addWidget(gear)
+        # (los íconos, algo mayores que los de una barra: se leen de lejos, con el instrumento en las manos)
+        for b in (self.tone_button, self.fork_button, gear):
+            b.setIconSize(QSize(22, 22))
+        layout.addLayout(top)
+
+        # Debajo, mientras suena el diapasón: su nota y su octava, y un semitono abajo y arriba
+        self.fork_bar = QWidget()
+        bar = QHBoxLayout(self.fork_bar)
+        bar.setContentsMargins(0, 0, 0, 0)
+        bar.addStretch(1)
+        bar.addWidget(QLabel(tr("Tuning fork")))
+        self.fork_note = QComboBox()
+        self.fork_note.setToolTip(tr("The note of the tuning fork"))
+        self.fork_octave = QSpinBox()
+        self.fork_octave.setRange(0, 8)
+        self.fork_octave.setToolTip(tr("The octave of the tuning fork"))
         self.fork_down = QToolButton()
         self.fork_down.setText("♭")
         self.fork_down.setToolTip(tr("The tuning fork a semitone down"))
@@ -291,13 +312,14 @@ class Window(QMainWindow):
         self.fork_up.setText("♯")
         self.fork_up.setToolTip(tr("The tuning fork a semitone up"))
         self.fork_up.clicked.connect(lambda: self.step_fork(1))
-        for b in (self.fork_button, self.fork_down, self.fork_up):
-            top.addWidget(b)
-        # (♭ y ♯ aparecen solo mientras suena: la barra no se alarga)
-        self.fork_down.setVisible(False)
-        self.fork_up.setVisible(False)
-        top.addWidget(gear)
-        layout.addLayout(top)
+        for w in (self.fork_note, self.fork_octave, self.fork_down, self.fork_up):
+            bar.addWidget(w)
+        bar.addStretch(1)
+        self.fork_note.currentIndexChanged.connect(self.fork_picked)
+        self.fork_octave.valueChanged.connect(self.fork_picked)
+        self._fork_loading = False
+        self.fork_bar.setVisible(False)
+        layout.addWidget(self.fork_bar)
 
         # la nota
         self.note = QLabel("--")
@@ -441,6 +463,7 @@ class Window(QMainWindow):
         # el diapasón sigue al La, a las desviaciones y a la cejilla
         if self.fork_playing:
             self.fork.frequency = self.tuner().target_frequency(self.fork_midi)
+            self.fill_fork()
 
     def instrument_changed(self) -> None:
         if self._loading:
@@ -535,8 +558,7 @@ class Window(QMainWindow):
         """Starts the tuning fork on the note of the tone, or stops it."""
         from .. import tone
 
-        self.fork_down.setVisible(on)
-        self.fork_up.setVisible(on)
+        self.fork_bar.setVisible(on)
         if not on:
             if self.fork_playing:
                 self.fork.stop()
@@ -554,8 +576,34 @@ class Window(QMainWindow):
             self.fork_midi = tone.step(self.fork_midi, semitones)
             self.sound_fork()
 
+    def fill_fork(self) -> None:
+        """Puts the fork's note in its list and its box, in the names of the settings (and transposed as they
+        are), without reacting to it."""
+        from .. import tone
+
+        s = self._s
+        self._fork_loading = True
+        names = [notes.name(i, s.names, s.accidentals) for i in range(12)]
+        if [self.fork_note.itemText(i) for i in range(self.fork_note.count())] != names:
+            self.fork_note.clear()
+            self.fork_note.addItems(names)
+        pc, octave = tone.written(self.fork_midi, s.transpose)
+        self.fork_note.setCurrentIndex(pc)
+        self.fork_octave.setValue(octave)
+        self._fork_loading = False
+
+    def fork_picked(self) -> None:
+        """Another note or octave chosen for the fork."""
+        from .. import tone
+
+        if self._fork_loading or not self.fork_playing:
+            return
+        self.fork_midi = tone.sounding(self.fork_note.currentIndex(), self.fork_octave.value(), self._s.transpose)
+        self.sound_fork()
+
     def sound_fork(self) -> None:
         """Sounds the fork at its note, tuned as the tuner tunes it, and says which in the status bar."""
+        self.fill_fork()
         freq = self.tuner().target_frequency(self.fork_midi)
         try:
             self.fork.start(freq)

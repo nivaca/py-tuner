@@ -151,3 +151,14 @@ class Fork:
 def step(midi: int, semitones: int) -> int:
     """MIDI moved SEMITONES, within the notes of the fork."""
     return min(FORK_HIGH, max(FORK_LOW, midi + semitones))
+
+
+def written(midi: int, transpose: int = 0) -> tuple[int, int]:
+    """(pitch class, octave) of MIDI as its name is written, moved TRANSPOSE semitones as the names shown are."""
+    w = midi + transpose
+    return w % 12, w // 12 - 1
+
+
+def sounding(pitch_class: int, octave: int, transpose: int = 0) -> int:
+    """The note (MIDI) that sounds for the name PITCH_CLASS in OCTAVE, within the notes of the fork."""
+    return step(12 * (octave + 1) + pitch_class - transpose, 0)

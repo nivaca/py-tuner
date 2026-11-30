@@ -134,11 +134,13 @@ tuning, `s` locks a string, `c` moves the capo, `n` the note names, `b`
 sharps, flats or both, `v` the view, `m` the strobe's mode, `h` the history,
 `f` the spectrum, `g` the needle's scale, `r` the response, `p` plays the
 reference tone, `k` starts or stops the tuning fork, `[` and `]` move it a
-semitone, `l` the language, and `q` quits. In the window, a click on a
-string button locks that string, and a second click unlocks it; the Tone
-button plays the locked string, or the note shown. The Fork button keeps
-that note sounding until it is pressed again, and while it sounds ♭ and ♯
-appear beside it to move it a semitone.
+semitone and `{` and `}` an octave, `l` the language, and `q` quits. In
+the window, a click on a string button locks that string, and a second
+click unlocks it; the loudspeaker button plays the locked string, or the
+note shown. The tuning-fork button keeps that note sounding until it is
+pressed again; while it sounds, a row under the top bar lets you choose
+its note and octave, or move it a semitone with ♭ and ♯. The gear opens
+the settings.
 
 
 Documentation

@@ -344,8 +344,8 @@
     <tr>gui (la ventana, por omisión), tui (la terminal a pantalla completa), cli (una línea de texto), tone (tocar una nota de referencia), fork (un diapasón: una nota que suena hasta Ctrl+C), devices (las entradas), instruments (las afinaciones)</tr>
   </text>
   <text>
-    <en>i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   f spectrum   g scale   r response   p tone   k fork   [ ] fork ±1   l language</en>
-    <tr>i instrumento   t afinación   s cuerda   c cejilla   n nombres   b alteraciones   v vista   m estroboscopio   h historia   f espectro   g escala   r respuesta   p tono   k diapasón   [ ] diapasón ±1   l idioma</tr>
+    <en>i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   f spectrum   g scale   r response   p tone   k fork   [ ] { } fork ±1   l language</en>
+    <tr>i instrumento   t afinación   s cuerda   c cejilla   n nombres   b alteraciones   v vista   m estroboscopio   h historia   f espectro   g escala   r respuesta   p tono   k diapasón   [ ] { } diapasón ±1   l idioma</tr>
   </text>
   <text>
     <en>ignore sounds quieter than this (default -60)</en>
@@ -644,10 +644,6 @@
     <tr>El estroboscopio: vernier (una parcial, tres velocidades) o armónicos (parciales 1, 2, 3)</tr>
   </text>
   <text>
-    <en>Tone</en>
-    <tr>Tono</tr>
-  </text>
-  <text>
     <en>Transpose</en>
     <tr>Transponer</tr>
   </text>
@@ -812,10 +808,6 @@
     <tr>estable</tr>
   </text>
   <text>
-    <en>Fork</en>
-    <tr>Diapasón</tr>
-  </text>
-  <text>
     <en>A tuning fork: the note of the tone, sounding until you stop it</en>
     <tr>Un diapasón: la nota del tono, que suena hasta que se detiene</tr>
   </text>
@@ -838,5 +830,21 @@
   <text>
     <en>Move the tuning fork a semitone down / up</en>
     <tr>Bajar / subir el diapasón un semitono</tr>
+  </text>
+  <text>
+    <en>Tuning fork</en>
+    <tr>Diapasón</tr>
+  </text>
+  <text>
+    <en>The note of the tuning fork</en>
+    <tr>La nota del diapasón</tr>
+  </text>
+  <text>
+    <en>The octave of the tuning fork</en>
+    <tr>La octava del diapasón</tr>
+  </text>
+  <text>
+    <en>Move the tuning fork an octave down / up</en>
+    <tr>Bajar / subir el diapasón una octava</tr>
   </text>
 </interface>

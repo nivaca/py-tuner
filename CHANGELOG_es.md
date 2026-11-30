@@ -9,14 +9,17 @@ AppImage, el wheel y el código, están en
 
 Un diapasón.
 
-- Un diapasón, una nota que suena hasta que se detiene: el botón Diapasón
-  de la ventana (con ♭ y ♯ a su lado para moverlo un semitono), `k` en la
-  terminal (`[` y `]` lo mueven) y `py-tuner fork` en la línea de
+- Un diapasón, una nota que suena hasta que se detiene: el botón del
+  diapasón en la ventana, con una fila para elegir su nota (La, La♯,
+  Si...) y su octava, o moverlo un semitono con ♭ y ♯; `k` en la terminal
+  (`[` y `]` lo mueven un semitono, `{` y `}` una octava); y `py-tuner fork` en la línea de
   órdenes, que suena hasta Ctrl+C. Empieza en la nota del tono de
   referencia (la cuerda fija, o la nota que se muestra, o el La 4), sigue
   a otra cuerda fijada, al La de referencia, a las desviaciones y a la
   cejilla sin que el sonido se corte, y tiene dos armónicos débiles, para
   que las cuerdas graves de un contrabajo se oigan en un altavoz pequeño.
+- Los botones del tono, del diapasón y de la configuración son íconos: un
+  altavoz, un diapasón y una rueda dentada.
 - El README nombra la tecla `r` de la terminal (la respuesta).
 
 ## 0.5.0 — 2026-11-28

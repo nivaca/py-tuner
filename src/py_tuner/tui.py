@@ -22,7 +22,7 @@ from .tuner import LiveTuner, Reading
 # La ayuda de las teclas, en dos mitades (en inglés: las claves de su traducción)
 KEYS = ("q quit   ←→ A4 ±0.1 Hz   ↑↓ A4 ±1 Hz   0 A4 = 440",
         "i instrument   t tuning   s string   c capo   n names   b accidentals   v view   m strobe   h history   "
-        "f spectrum   g scale   r response   p tone   k fork   [ ] fork ±1   l language")
+        "f spectrum   g scale   r response   p tone   k fork   [ ] { } fork ±1   l language")
 
 # Las teclas, una por fila, para la página de manual y el manual (en inglés: las claves de su traducción)
 KEY_ROWS = (
@@ -45,6 +45,7 @@ KEY_ROWS = (
     ("p", "Play the reference tone: the locked string, or the note shown, or A4"),
     ("k", "Start or stop the tuning fork: the note of the tone, sounding until it is stopped"),
     ("[ / ]", "Move the tuning fork a semitone down / up"),
+    ("{ / }", "Move the tuning fork an octave down / up"),
     ("l", "The next language of the interface"),
 )
 
@@ -272,10 +273,12 @@ class App:
             self.play_tone()
         elif ch == ord("k"):
             self.toggle_fork()
-        elif ch in (ord("["), ord("]")) and self.fork_playing:
+        elif ch in (ord("["), ord("]"), ord("{"), ord("}")) and self.fork_playing:
             from . import tone
 
-            self.fork_midi = tone.step(self.fork_midi, 1 if ch == ord("]") else -1)
+            # [ ] un semitono, { } una octava
+            moves = {ord("["): -1, ord("]"): 1, ord("{"): -12, ord("}"): 12}
+            self.fork_midi = tone.step(self.fork_midi, moves[ch])
             self.sound_fork()
         return True
 

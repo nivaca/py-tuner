@@ -172,5 +172,7 @@ def test_the_tuning_fork_keys(monkeypatch):
     # la cuerda fijada se lleva el diapasón
     app.key(ord("s"))
     assert app.fork.frequency == pytest.approx(notes.frequency(28))
+    app.key(ord("}"))
+    assert app.fork.frequency == pytest.approx(notes.frequency(40))
     app.key(ord("k"))
     assert not app.fork.playing
