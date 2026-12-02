@@ -56,8 +56,7 @@ What it does
 Installing
 ----------
 
-Each release, on [GitHub](https://github.com/nivaca/py-tuner/releases) and
-[Codeberg](https://codeberg.org/nivaca/py-tuner/releases), has:
+Each release, on [GitHub](https://github.com/nivaca/py-tuner/releases), has:
 
 - **Fedora**: an RPM, also in Copr, so that `dnf upgrade` brings each new
   version:

@@ -11,8 +11,7 @@ Copr (https://copr.fedorainfracloud.org) builds RPMs from a source RPM
 Releases go through =tools/release.py= (see [[*Releasing a new version]]):
 it builds and signs the RPM here (always now; =--no-rpm= leaves it out),
 signs every file of the release, attaches them, their signatures and the
-public key to the GitHub and Codeberg releases, and sends the signed SRPM
-to Copr.
+public key to the GitHub release, and sends the signed SRPM to Copr.
 
 * One-time setup
 ** 1. Tools
@@ -97,8 +96,8 @@ copr-cli create py-tuner \
    It shows the plan and asks before running it: the tests, the wheel and
    source package, the AppImage, the signed RPM (gpg asks for the
    passphrase), the signature of every file and =SHA256SUMS=, each checked
-   with the published key, the signed tag, the pushes to GitHub and
-   Codeberg, the releases with all the files, and =copr-cli build py-tuner build/rpm/SRPMS/....src.rpm=.
+   with the published key, the signed tag, the push to GitHub, the
+   GitHub release with all the files, and =copr-cli build py-tuner build/rpm/SRPMS/....src.rpm=.
    The wheel, the source package, the AppImage, =SHA256SUMS= and the
    signatures are made in =build/release/=, the deposit for Zenodo in
    =build/zenodo/=; both are deleted at the end, once published, so only

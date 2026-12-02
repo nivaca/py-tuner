@@ -2,13 +2,14 @@
 
 Los cambios de cada versión de py-tuner. Las versiones, con el RPM, la
 AppImage, el wheel y el código, están en
-[Codeberg](https://codeberg.org/nivaca/py-tuner/releases) y en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
 ## 0.6.2 — 2026-12-01
 
 - En español, «línea de comandos» en lugar de «línea de órdenes», en la
   interfaz y en la documentación.
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
 
 ## 0.6.1 — 2026-11-29
 
