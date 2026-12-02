@@ -380,6 +380,15 @@ the ear together; the manual advises headphones, as the microphone hears
 the loudspeaker too.
 
 
+12. «Línea de comandos»
+-----------------------
+
+In Spanish, the command line is now «línea de comandos» everywhere, in the
+interface and in the documentation, never «línea de órdenes». The release
+script, at the same time, began sending the source RPM to Copr first, and
+waiting for its builds, which run the tests again on each Fedora: the tag
+and the releases on GitHub and then Codeberg come only once they pass.
+
 Testing
 -------
 

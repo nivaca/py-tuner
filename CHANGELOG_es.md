@@ -5,6 +5,11 @@ AppImage, el wheel y el código, están en
 [Codeberg](https://codeberg.org/nivaca/py-tuner/releases) y en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## 0.6.2 — 2026-12-01
+
+- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+  interfaz y en la documentación.
+
 ## 0.6.1 — 2026-11-29
 
 - El botón del tono de referencia muestra una negra en lugar de un
