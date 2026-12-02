@@ -4,7 +4,7 @@
     uv run python tools/manpage.py [--check]
 
 Escribe packaging/man/py-tuner.1 (inglés) y packaging/man/es/py-tuner.1 (español), que instalan el
-RPM. Cada una tiene la descripción y las opciones de la línea de órdenes, como las
+RPM. Cada una tiene la descripción y las opciones de la línea de comandos, como las
 imprime --help, y las teclas de la interfaz de terminal (tui.KEY_ROWS): el manual no puede decir nada que el
 programa no diga. --check solo dice si están al día (las pruebas lo usan). (De la de py-slowdown.)
 """
@@ -37,7 +37,7 @@ HEADINGS = {
            "choices": "uno de",
            "files_text": [
                ("~/.config/py-tuner/settings.json",
-                "La configuración, la misma para la ventana, la terminal y la línea de órdenes ($XDG_CONFIG_HOME). "
+                "La configuración, la misma para la ventana, la terminal y la línea de comandos ($XDG_CONFIG_HOME). "
                 "En ella se pueden añadir afinaciones propias, en custom_tunings."),
            ]},
 }

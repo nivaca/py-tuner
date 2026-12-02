@@ -4,7 +4,7 @@ Junta el detector (pitch), el estabilizador y las notas: decide contra qué
 nota o cuerda se compara el sonido y cuántos cents se aparta. Tuner trabaja
 sobre muestras que se le dan (y así se prueba, o analiza un archivo);
 LiveTuner lo hace solo, en un hilo aparte, sobre una fuente de sonido, y
-deja la última lectura donde la ventana, la terminal o la línea de órdenes
+deja la última lectura donde la ventana, la terminal o la línea de comandos
 la recogen.
 """
 

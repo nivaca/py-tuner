@@ -6,7 +6,7 @@ py-tuner
 Un afinador preciso para guitarra, bajo, contrabajo y violín, con un modo
 cromático para cualquier otro instrumento. Muestra una aguja y un
 estroboscopio, y funciona en una ventana, en la terminal a pantalla
-completa o como una sola línea en la línea de órdenes, en español o en
+completa o como una sola línea en la línea de comandos, en español o en
 inglés.
 
 ![La ventana: la cuerda Sol de una guitarra, 0,4 cents alta](docs/img/main_es.png)
@@ -128,7 +128,7 @@ estable, la escribe y termina.
 
 ![La interfaz de terminal](docs/img/tui_es.png)
 
-![La línea de órdenes: una grabación medida nota por nota, y una lectura estable](docs/img/cli_es.png)
+![La línea de comandos: una grabación medida nota por nota, y una lectura estable](docs/img/cli_es.png)
 
 En la terminal, las flechas cambian el La (izquierda y derecha, 0,1 Hz;
 arriba y abajo, 1 Hz), `0` lo devuelve a 440, `i` cambia el instrumento,
@@ -162,7 +162,7 @@ Configuración
 
 La configuración se guarda en `~/.config/py-tuner/settings.json` (o bajo
 `$XDG_CONFIG_HOME`), la misma para la ventana, la terminal y la línea de
-órdenes, y cada cambio hecho en la ventana o en la terminal se guarda ahí en
+comandos, y cada cambio hecho en la ventana o en la terminal se guarda ahí en
 el acto. Además de lo dicho: `tolerance` (los cents dentro de los cuales una
 nota está afinada, 1 por omisión), `min_level` (los sonidos más débiles que
 esto, en dBFS, se ignoran), `smoothing` (los segundos que promedia la

@@ -1,4 +1,4 @@
-"""La línea de órdenes: una línea de texto que se reescribe, o un informe de un archivo.
+"""La línea de comandos: una línea de texto que se reescribe, o un informe de un archivo.
 
 En vivo, la lectura se reescribe en su propia línea (en una terminal) o sale
 una línea por cuarto de segundo (en una tubería). Con un archivo WAV y sin

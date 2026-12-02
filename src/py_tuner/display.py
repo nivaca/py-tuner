@@ -1,6 +1,6 @@
 """Lo que las tres interfaces muestran igual: nombres, cifras y el movimiento del estroboscopio.
 
-Así la ventana, la terminal y la línea de órdenes escriben las notas, los
+Así la ventana, la terminal y la línea de comandos escriben las notas, los
 cents y las frecuencias con las mismas reglas, y sus estroboscopios giran a
 la misma velocidad.
 """

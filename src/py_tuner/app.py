@@ -1,4 +1,4 @@
-"""La entrada del programa: lee las opciones y arranca la ventana, la terminal o la línea de órdenes.
+"""La entrada del programa: lee las opciones y arranca la ventana, la terminal o la línea de comandos.
 
 Las opciones comunes (La de referencia, instrumento, afinación, dispositivo,
 archivo...) valen para los tres modos y pisan la configuración guardada solo
@@ -35,7 +35,7 @@ def shown_path(path: Path) -> str:
 
 
 def parser() -> argparse.ArgumentParser:
-    """Las opciones de la línea de órdenes, en el idioma de la interfaz."""
+    """Las opciones de la línea de comandos, en el idioma de la interfaz."""
     p = argparse.ArgumentParser(prog="py-tuner", description=tr(DESCRIPTION),
                                 epilog=tr(EPILOG, path=shown_path(settings_mod.path())), add_help=False)
     p.add_argument("-h", "--help", action="help", help=tr("show this help and quit"))

@@ -1,4 +1,4 @@
-"""La línea de órdenes: las opciones, los listados y el informe de un archivo."""
+"""La línea de comandos: las opciones, los listados y el informe de un archivo."""
 
 from __future__ import annotations
 

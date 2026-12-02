@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Hace las imágenes de la interfaz de terminal y de la línea de órdenes, en inglés y en español:
+"""Hace las imágenes de la interfaz de terminal y de la línea de comandos, en inglés y en español:
 
     uv run python tools/terminal_images.py
 
 (tools/manual_images.py la llama también.) Escribe docs/img/tui_IDIOMA.png y docs/img/cli_IDIOMA.png, que usan los
 README y los manuales. Las dos corren de verdad, sobre una grabación sintética de seis cuerdas de guitarra
 desafinadas en cantidades conocidas: la interfaz de terminal en una pseudoterminal de 80 × 26, cuya pantalla lee pyte
-(un emulador de terminal, de las dependencias de desarrollo), y la línea de órdenes como un proceso más, del que se
+(un emulador de terminal, de las dependencias de desarrollo), y la línea de comandos como un proceso más, del que se
 toma lo que escribe. Luego Qt pinta cada celda con su color, como lo haría una terminal oscura. La configuración del
 usuario no se lee ni se escribe (XDG_CONFIG_HOME apunta a una carpeta temporal).
 """

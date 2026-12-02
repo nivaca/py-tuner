@@ -12,7 +12,7 @@ PySide6), y el PortAudio que compila tools/build-libs.py; así corre en cualquie
 posterior: Ubuntu 22.04, Debian 12, Fedora 35 y posteriores) sin instalar nada.
 
     py-tuner.AppImage                 la ventana
-    py-tuner.AppImage tui | cli ...   la terminal o la línea de órdenes, con las opciones de siempre
+    py-tuner.AppImage tui | cli ...   la terminal o la línea de comandos, con las opciones de siempre
 
 Lo que necesita se descarga la primera vez y queda en la caché del usuario
 (~/.cache/py-tuner-build): el Python y appimagetool

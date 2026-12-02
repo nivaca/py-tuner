@@ -1,4 +1,4 @@
-"""La configuración del afinador, la misma para la ventana, la terminal y la línea de órdenes.
+"""La configuración del afinador, la misma para la ventana, la terminal y la línea de comandos.
 
 Se guarda en JSON en $XDG_CONFIG_HOME/py-tuner/settings.json (por omisión
 ~/.config/py-tuner/settings.json). Al leerla, un valor que falte o no sirva

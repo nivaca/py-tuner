@@ -176,7 +176,7 @@ cuerda grave, como pasa con el bajo y el contrabajo.
 \index{interfaces}%
 Muestra la desviación con una aguja y con un estroboscopio, y funciona de
 tres maneras: en una ventana, en la terminal a pantalla completa y en la
-línea de órdenes. La interfaz está en español o en inglés. Este manual
+línea de comandos. La interfaz está en español o en inglés. Este manual
 describe la versión \version{}; las imágenes son de la ventana en español.
 
 \section{Instalación}
@@ -387,7 +387,7 @@ Todas las notas se miden contra el La que está sobre el Do central (A4),
 la ventana, con la casilla \menu{A4} (las flechas lo mueven 0,1~Hz, Re Pág
 y Av Pág 1~Hz) o con el menú de al lado, que tiene los habituales (415,
 430, 432, 435, de 438 a 444, 446 y 466~Hz); en la terminal, con las
-flechas; en la línea de órdenes, con \texttt{-a}:
+flechas; en la línea de comandos, con \texttt{-a}:
 
 \begin{quote}
 \texttt{py-tuner -a 442}
@@ -496,7 +496,7 @@ igual, para que los acordes que más tocan suenen más dulces.
 \menu{Configuración\then Desviaciones de las notas\elipsis} da a cada nombre
 de nota su desviación, de $-50$ a $+50$ cents, en todas las octavas; la
 aguja, el estroboscopio y el tono apuntan entonces a la nota así movida. En
-la línea de órdenes: \texttt{-{}-offset B=-2} (repetida para cada nota;
+la línea de comandos: \texttt{-{}-offset B=-2} (repetida para cada nota;
 \texttt{B=0} la quita).
 
 \shot{offsets_es}{0.35}{Desviaciones de las notas: Si 2 cents bajo, Sol 1,5 alto, Mi 1 bajo}
@@ -508,7 +508,7 @@ si$\flat$. Solo cambian los nombres; la altura que se mide es la misma.
 \index{cejilla}%
 \menu{Cejilla} es el traste de una cejilla: cada cuerda sube otros tantos
 semitonos, y los botones de las cuerdas muestran las notas que entonces
-suenan. En la línea de órdenes, \texttt{-{}-transpose} y \texttt{-{}-capo};
+suenan. En la línea de comandos, \texttt{-{}-transpose} y \texttt{-{}-capo};
 en la terminal, \key{c} mueve la cejilla.
 
 \section{El tono de referencia}
@@ -520,7 +520,7 @@ computador, como lo hace pianito (Axel Stevens): una cuerda pulsada de unos
 segundos, a la frecuencia exacta que se busca, con el La de referencia, la
 desviación de la nota y la cejilla. El botón con una negra, en la ventana, toca la
 cuerda fija, o si no la nota que se muestra, o si no el La 4; \key{p} hace
-lo mismo en la terminal. En la línea de órdenes:
+lo mismo en la terminal. En la línea de comandos:
 
 \begin{quote}
 \texttt{py-tuner tone E2}\\
@@ -548,7 +548,7 @@ semitono; un clic en el botón de una cuerda lo lleva a esa cuerda. Los
 nombres siguen la configuración, transpuestos como los que se muestran. Sigue al La de
 referencia, a las desviaciones y a la cejilla en el acto, sin que el sonido
 se corte. En la terminal, \key{k} lo hace sonar y lo calla, \key{[} y
-\key{]} lo mueven un semitono, y \key{\{} y \key{\}} una octava. En la línea de órdenes suena hasta Ctrl+C:
+\key{]} lo mueven un semitono, y \key{\{} y \key{\}} una octava. En la línea de comandos suena hasta Ctrl+C:
 
 \begin{quote}
 \texttt{py-tuner fork}\quad(el La 4)\\
@@ -600,7 +600,7 @@ El botón con una rueda dentada (\menu{Configuración\elipsis}) abre los ajustes
 \end{description}
 
 \noindent Cada cambio se guarda en el acto, y la ventana, la terminal y la
-línea de órdenes comparten la misma configuración.
+línea de comandos comparten la misma configuración.
 
 \section{La terminal}
 \label{sec:tui}
@@ -644,10 +644,10 @@ Tecla & Lo que hace\\
 \bottomrule
 \end{longtable}
 
-\section{La línea de órdenes}
+\section{La línea de comandos}
 \label{sec:cli}
 
-\index{línea de órdenes}\index{cli@CLI}%
+\index{línea de comandos}\index{cli@CLI}%
 \texttt{py-tuner cli} escribe la lectura en una línea que se reescribe
 (o, en una tubería, una línea cada cuarto de segundo):
 
@@ -658,7 +658,7 @@ A2       109,52 Hz   -7,5 cents  [---------*|----------]  cuerda 2
 \noindent \texttt{-{}-once} espera la primera lectura estable, la escribe y
 termina, para usarla en guiones.
 
-\shot{cli_es}{0.95}{La línea de órdenes: una grabación medida nota por nota, y la primera lectura estable}
+\shot{cli_es}{0.95}{La línea de comandos: una grabación medida nota por nota, y la primera lectura estable}
 
 \index{grabaciones}\index{wav@WAV}%
 Con un archivo WAV, \texttt{py-tuner cli -{}-file ARCHIVO.wav} analiza toda

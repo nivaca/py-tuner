@@ -18,7 +18,7 @@ Un diapasón.
   diapasón en la ventana, con una fila para elegir su nota (La, La♯,
   Si...) y su octava, o moverlo un semitono con ♭ y ♯; `k` en la terminal
   (`[` y `]` lo mueven un semitono, `{` y `}` una octava); y `py-tuner fork` en la línea de
-  órdenes, que suena hasta Ctrl+C. Empieza en la nota del tono de
+  comandos, que suena hasta Ctrl+C. Empieza en la nota del tono de
   referencia (la cuerda fija, o la nota que se muestra, o el La 4), sigue
   a otra cuerda fijada, al La de referencia, a las desviaciones y a la
   cejilla sin que el sonido se corte, y tiene dos armónicos débiles, para
@@ -96,7 +96,7 @@ La nota correcta en cuerdas reales, y un estroboscopio de verdad.
   una máquina lenta), y un cuadro más corto de lo que pide el análisis, o cuyos
   armónicos no concuerdan con su período, no da lectura en vez de dar una
   mala.
-- Imágenes de la interfaz de terminal y de la línea de órdenes, en los
+- Imágenes de la interfaz de terminal y de la línea de comandos, en los
   README y los manuales (tools/terminal_images.py).
 
 ## 0.1.0 — 2026-11-27
@@ -110,7 +110,7 @@ La primera versión.
   inarmonicidad: a unas centésimas de cent en una cuerda estable.
 - Un La de referencia de 380 a 480 Hz, en décimas de hercio.
 - Aguja y estroboscopio, en una ventana (PySide6), en la terminal a
-  pantalla completa (curses) y en la línea de órdenes, que además mide una
+  pantalla completa (curses) y en la línea de comandos, que además mide una
   grabación WAV nota por nota.
 - Nombres de las notas en inglés, latinos o alemanes, con sostenidos,
   bemoles o ambos (F♯/G♭); la interfaz en inglés o en español.
