@@ -27,18 +27,20 @@ En orden, y cada paso solo si hace falta:
    archivo (tools/sign_release.py: FILE.asc, build/release/SHA256SUMS y su .asc) y
    comprueba cada firma solo con la clave pública que se publica
    (packaging/RPM-GPG-KEY-py-tuner);
-4. pone en HEAD la etiqueta vVERSION, firmada con la misma clave (git tag --sign), y la
-   comprueba (git tag -v). Si la etiqueta ya está en otro commit, se detiene, a menos
-   que --redo la mueva;
-5. sube main y la etiqueta a cada remoto (origin es GitHub, codeberg es Codeberg; --redo
-   sube la etiqueta con --force);
-6. en cada forja, hace la versión de la etiqueta, o conserva la que ya haya, y le
-   adjunta los archivos, en lugar de los que tengan el mismo nombre;
-7. salvo con --no-rpm o --no-copr, envía el RPM fuente firmado a Copr (copr-cli build,
+4. salvo con --no-rpm o --no-copr, envía el RPM fuente firmado a Copr (copr-cli build,
    proyecto nivaca/py-tuner). Copr lo construye para cada Fedora del proyecto y lo firma con
    su propia clave. Cada construcción necesita un version-release mayor que el de la
    anterior, así que antes hay que haber subido la del spec (rpmdev-bumpspec; véase
-   packaging/COPR.org);
+   packaging/COPR.org). Va primero, y espera su resultado: Copr vuelve a correr las
+   pruebas en cada Fedora, y si falla, el script se detiene antes de la etiqueta, sin
+   haber publicado nada en las forjas;
+5. pone en HEAD la etiqueta vVERSION, firmada con la misma clave (git tag --sign), y la
+   comprueba (git tag -v). Si la etiqueta ya está en otro commit, se detiene, a menos
+   que --redo la mueva;
+6. sube main y la etiqueta a cada remoto (origin es GitHub, codeberg es Codeberg; --redo
+   sube la etiqueta con --force);
+7. en cada forja, hace la versión de la etiqueta, o conserva la que ya haya, y le
+   adjunta los archivos, en lugar de los que tengan el mismo nombre;
 8. con --pypi, sube el wheel y el paquete fuente a PyPI (uv publish, con el token de
    la API en $UV_PUBLISH_TOKEN). PyPI nunca acepta dos veces el mismo archivo: con
    --redo, los que ya estén allí se saltan, no se reemplazan.
@@ -369,12 +371,14 @@ class Release:
         self.tests()
         self.build()
         self.sign()
+        # Siempre en este orden: Copr, la etiqueta, GitHub, Codeberg. Copr vuelve a correr las pruebas en cada
+        # Fedora, y copr-cli espera su resultado: si falla, nada se ha publicado aún en las forjas.
+        if a.rpm and not a.no_copr:
+            self.copr()
         self.tag()
         self.zenodo_collect()
         for forge in self.forges:
             getattr(self, forge)(repos[forge])
-        if a.rpm and not a.no_copr:
-            self.copr()
         if a.pypi:
             self.pypi()
         self.zenodo_upload()
