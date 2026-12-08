@@ -4,6 +4,13 @@ Los cambios de cada versión de py-tuner. Las versiones, con el RPM, la
 AppImage, el wheel y el código, están en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Sin publicar
+
+- El guion de publicación (`tools/release.py`) pone la etiqueta con
+  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+  quien etiqueta, para que GitHub la muestre como verificada; los commits
+  conservan la suya.
+
 ## 0.7.0 — 2026-12-08
 
 Una lectura más quieta, y una nota que se apaga, leída por más tiempo.

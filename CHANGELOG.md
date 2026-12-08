@@ -4,6 +4,13 @@ All notable changes to py-tuner. The releases, with the RPM, the AppImage,
 the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Unreleased
+
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 0.7.0 — 2026-12-08
 
 A steadier reading, and a fading note read for longer.
