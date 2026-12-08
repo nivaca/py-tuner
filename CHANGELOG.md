@@ -4,7 +4,9 @@ All notable changes to py-tuner. The releases, with the RPM, the AppImage,
 the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
-## Unreleased
+## 0.7.0 — 2026-12-08
+
+A steadier reading, and a fading note read for longer.
 
 - A steadier and more precise reading on real strings. The fundamental of
   a real string often wavers by a few cents (its two planes of vibration

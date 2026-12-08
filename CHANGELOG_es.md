@@ -4,7 +4,9 @@ Los cambios de cada versión de py-tuner. Las versiones, con el RPM, la
 AppImage, el wheel y el código, están en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
-## Sin publicar
+## 0.7.0 — 2026-12-08
+
+Una lectura más quieta, y una nota que se apaga, leída por más tiempo.
 
 - Una lectura más estable y más precisa en cuerdas reales. La fundamental
   de una cuerda real suele mecerse unos cents (baten sus dos planos de

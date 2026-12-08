@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-tuner
-Version:        0.6.2
+Version:        0.7.0
 Release:        1%{?dist}
 Summary:        An accurate tuner for guitar, bass, double bass and violin
 
@@ -90,6 +90,10 @@ export HOME="$PWD/check-home"
 %lang(es) %{_mandir}/es/man1/py-tuner.1*
 
 %changelog
+* Tue Dec 08 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.7.0-1
+- A steadier reading (the string learnt); a fading note read for longer
+  (level -80 dBFS, new setting noise_margin)
+
 * Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 0.6.2-1
 - Spanish: línea de comandos, not línea de órdenes; Copr first in the release
 
