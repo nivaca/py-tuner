@@ -4,6 +4,17 @@ Los cambios de cada versión de py-tuner. Las versiones, con el RPM, la
 AppImage, el wheel y el código, están en
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Sin publicar
+
+- Una lectura más estable y más precisa en cuerdas reales. La fundamental
+  de una cuerda real suele mecerse unos cents (baten sus dos planos de
+  vibración), mientras sus parciales altas se quedan quietas; y ajustadas
+  en un solo cuadro, la altura y la inarmonicidad se compensan una con
+  otra. py-tuner aprende ahora, a lo largo de los cuadros de la nota que
+  suena, la inarmonicidad de la cuerda y cuán estable es cada parcial, y
+  se fía más de las estables. En grabaciones reales de guitarra la lectura
+  se mueve un 40 % menos de un cuadro al siguiente, sin más notas falsas.
+
 ## 0.6.2 — 2026-12-01
 
 - En español, «línea de comandos» en lugar de «línea de órdenes», en la

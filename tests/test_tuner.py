@@ -6,7 +6,7 @@ import time
 
 import numpy as np
 import pytest
-from conftest import RATE, phone_bass, string
+from conftest import RATE, cents, phone_bass, string
 
 from py_tuner import audio, notes
 from py_tuner.settings import Settings
@@ -305,3 +305,16 @@ def test_low_e_still_not_read_in_the_room_alone():
     for s in (Settings(instrument="bass", learn_noise=False, min_level=-90.0),
               Settings(learn_noise=False, min_level=-90.0)):
         assert not any(r.raw > 0 for r in Tuner(s, RATE).analyze_all(room))
+
+
+def test_a_wavering_fundamental_does_not_shake_the_reading():
+    # La fundamental se mece ±4 cents; las demás parciales, quietas: la lectura sigue a estas
+    from conftest import wavering
+    tuner = Tuner(Settings(instrument="chromatic", tuning=""), RATE)
+    rs = [r for r in tuner.analyze_all(wavering()) if r.time > 1.0]
+    raw = np.array([cents(r.raw, 110.0) for r in rs if r.raw > 0])
+    shown = np.array([cents(r.frequency, 110.0) for r in rs if r.active])
+    assert len(raw) > 60 and len(shown) == len(rs)
+    # each frame within a few tenths of a cent, and what is shown within two
+    assert raw.std() < 0.3
+    assert np.max(np.abs(shown)) < 0.2

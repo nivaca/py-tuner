@@ -390,10 +390,52 @@ waiting for its builds, which run the tests again on each Fedora: the tag
 and the release on GitHub come only once they pass. Codeberg was left at
 the same time: the releases are published on GitHub alone.
 
+13. A steadier reading
+----------------------
+
+I was still not satisfied with how steady the reading was on real
+strings, so I went back to the other tuners, and measured.  On synthetic
+strings each frame was already within a hundredth of a cent; on the real
+guitar recordings, the reading shown moved 0.2 cents from one frame to
+the next on average, and up to 2 cents on the A string.  The frames of
+that string told why.  Their first partial, the loudest, wandered 4 cents
+either way, while the fourth and the fifth held within less than one:
+the fundamental of a real string beats, from its two planes of vibration
+and the body, and the upper partials much less.  The fit weighted each
+partial by its loudness only, so the fundamental ruled it.  And fitted in
+one frame, the pitch and the inharmonicity B trade off: a frame that read
+B high read the note low, and B went from 0 to 6·10⁻⁴ between frames of
+the same string.
+
+Now a `StringModel` learns the string sounding, over its frames.  B is
+averaged (a plain mean at first, then one that forgets slowly), and once
+four frames have told it, each frame takes its first partial from all
+its partials with B held there.  For each partial, the model also learns
+how much it wanders around its own mean, and its weight in the fit is
+multiplied by V/(V + its variance), with V one cent squared.  Measured
+around the reading, instead of around its own mean, this fed on itself:
+the partials that led at the start kept the lead, and two runs of the
+same recording settled differently.  A partial that has no history yet
+gets the lowest trust of the others, or a noise peak in the faint tail
+of a note would count fully.  Another note starts everything over.
+
+On the guitar recordings the reading now moves 0.12 cents from frame to
+frame instead of 0.21, with no new false notes; in the chromatic mode,
+0.11 instead of 0.18.  The shifted recordings agree within 0.12 cents in
+95 % of the readings, as before, except in the chromatic mode with the
+normal response (0.23 instead of 0.13): what is learnt depends a little
+on where a recording starts.  On a synthetic string whose fundamental
+wavers 4 cents, the frames are now within 0.2 cents of the truth instead
+of 1.9.  I also tried, as Strobie does, to average the reading with
+exponential weights, or to fit a line through it, which follows a peg
+turning with less delay; at the same delay, the trimmed mean of the last
+half second was the steadiest, and it stays.
+
+
 Testing
 -------
 
-The program has 240 tests, which run all at once with `tools/test.py`,
+The program has 243 tests, which run all at once with `tools/test.py`,
 each file in a process of its own, in about eight seconds.  Most of them
 measure: the open strings of the four instruments must come out within a
 tenth of a cent of their known pitch, with noise the mean error must stay
@@ -410,7 +452,8 @@ through a phone's microphone (read within 0.2 s of the pluck and shown
 most of the time while it fades, and the room alone without a pitch), the
 low-pass, the noise floor (which learns the room, never a note, and lets through a tone 25 dB
 over the noise but not one 5 dB over it), the spectrum's peaks, the
-needle's scales, and the steady response (an attack left out from its
+needle's scales, a string whose fundamental wavers (read from its steady
+partials), and the steady response (an attack left out from its
 first onset while the note stays, a new string taken at once after it
 but a fifth from a ringing string not, and a gliding double bass string
 held to less than half the movement of the normal response).  Others
@@ -429,5 +472,5 @@ guitar strings played; ran the command line with the computer's
 microphone; and ran the AppImage, which found the sound devices through its
 own PortAudio.  The real recordings, which cannot be distributed with it,
 measure it on this computer with `tools/evaluate.py`, with either
-response.  The program has 50 files of Python, around 9,950 lines, of
-which some 2,800 are tests.
+response.  The program has 50 files of Python, around 10,100 lines, of
+which some 2,900 are tests.

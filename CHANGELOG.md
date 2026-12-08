@@ -4,6 +4,17 @@ All notable changes to py-tuner. The releases, with the RPM, the AppImage,
 the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
+## Unreleased
+
+- A steadier and more precise reading on real strings. The fundamental of
+  a real string often wavers by a few cents (its two planes of vibration
+  beat), while its upper partials hold still; and fitted in a single
+  frame, the pitch and the inharmonicity trade off one against the other.
+  py-tuner now learns, over the frames of the note sounding, the string's
+  inharmonicity and how steady each of its partials is, and trusts the
+  steady ones more. On real guitar recordings the reading moves 40 % less
+  from one frame to the next, with no more false notes.
+
 ## 0.6.2 — 2026-12-01
 
 - Spanish: «línea de comandos», not «línea de órdenes», for the command

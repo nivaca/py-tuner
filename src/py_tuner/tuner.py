@@ -18,7 +18,7 @@ import numpy as np
 
 from . import notes
 from .audio import Source
-from .pitch import Detector, Estimate
+from .pitch import Detector, Estimate, StringModel
 from .settings import Settings
 from .noise import NoiseFloor
 from .stabilizer import Stabilizer
@@ -118,6 +118,8 @@ class Tuner:
                                  min_level=s.min_level, min_clarity=clarity)
         if old is None or (old.fmin, old.fmax, old.periods) != (fmin, fmax, s.periods):
             self.stabilizer = Stabilizer()
+            # what is learnt of a string is of that string: another instrument or range starts it over
+            self.model = StringModel()
         if not hasattr(self, "noise"):
             self.noise = NoiseFloor()
         self.stabilizer.window = max(s.smoothing, STEADY_WINDOW) if steady else s.smoothing
@@ -166,7 +168,11 @@ class Tuner:
         if learned is not None:
             gate = max(gate, learned)
         self.detector.min_level = gate
-        est: Estimate = self.detector.analyze(samples, prefer)
+        # La cuerda que suena, como se ha ido aprendiendo: su B y cuánto fiarse de cada parcial
+        held = self.model.inharmonicity(prefer)
+        trust = self.model.trust() if held is not None else None
+        est: Estimate = self.detector.analyze(samples, prefer, held, trust)
+        self.model.learn(est, held)
         smooth = self.stabilizer.push(now, est.frequency, onset)
         self.noise.update(est.level, est.found or smooth is not None, now)
         if smooth is None:

@@ -184,7 +184,8 @@ def _phasors(f: np.ndarray, n: int, rate: float, block: int = 128) -> np.ndarray
 
 
 def refine(x: np.ndarray, rate: float, f_guess: float, max_harmonics: int = 16,
-           floor_db: float = -50.0) -> tuple[float, float, list[tuple[int, float, float]]]:
+           floor_db: float = -50.0, inharmonicity: float | None = None,
+           trust: dict[int, float] | None = None) -> tuple[float, float, list[tuple[int, float, float]]]:
     """The first partial of X, refined from F_GUESS with the harmonics.
 
     Each harmonic up to MAX_HARMONICS (and below Nyquist·0.9) is located
@@ -193,6 +194,10 @@ def refine(x: np.ndarray, rate: float, f_guess: float, max_harmonics: int = 16,
     (f_n/n)² = f0²·(1 + B·n²) is fitted by weighted least squares (weights
     (n·A_n)², which is how the variance of each estimate falls), and the
     first partial is f0·√(1+B). Returns (frequency, B, [(n, f_n, A_n), ...]).
+
+    With INHARMONICITY (the B already known of the string), the first partial
+    comes instead from every partial with B held there (held_first), each
+    weighted further by its TRUST; the B returned is still this frame's own.
     """
     win = blackman_harris(len(x))
     y = (x - np.average(x, weights=win)) * win
@@ -224,7 +229,29 @@ def refine(x: np.ndarray, rate: float, f_guess: float, max_harmonics: int = 16,
     partials = [(int(n), float(f), float(a)) for n, f, a in zip(ns, freqs, amps)]
     if f0 <= 0:
         return 0.0, 0.0, partials
+    # Con el B de la cuerda ya sabido, el cuadro no lo vuelve a adivinar: así f0 y B no se compensan entre sí.
+    if inharmonicity is not None and len(ns):
+        return held_first(ns, freqs, amps, inharmonicity, trust), float(b), partials
     return float(f0 * np.sqrt(1 + b)), float(b), partials
+
+
+def held_first(ns: np.ndarray, freqs: np.ndarray, amps: np.ndarray, b: float,
+               trust: dict[int, float] | None = None) -> float:
+    """The first partial from the partials (n, f_n, A_n), with the inharmonicity held at B.
+
+    TRUST: a factor (0..1] for each partial number, how steady it has been; a partial not in it gets the
+    lowest one there.
+    """
+    # Cada parcial dice dónde está la primera, si B es el de la cuerda: f_1 = f_n·√(1+B) / (n·√(1+B·n²)).
+    ns = ns.astype(float)
+    ones = freqs * np.sqrt(1 + b) / (ns * np.sqrt(1 + b * ns * ns))
+    # los mismos pesos del ajuste libre, (n·A_n)²
+    w = (ns * amps) ** 2
+    if trust:
+        # Uno que aún no tiene historia (recién salido del ruido) no vale más que el peor conocido
+        low = min(trust.values())
+        w = w * np.array([trust.get(int(n), low) for n in ns])
+    return float(np.sum(w * ones) / np.sum(w))
 
 
 def _plausible(freqs: np.ndarray, guesses: np.ndarray, amps: np.ndarray, f_guess: float,
@@ -441,8 +468,10 @@ class Detector:
         """Samples a caller should keep: enough for both stages at the lowest note."""
         return max(self.coarse_size, self.fine_size(self.fmin))
 
-    def analyze(self, samples: np.ndarray, prefer: float | None = None) -> Estimate:
-        """The pitch of the most recent samples (the end of SAMPLES); PREFER, the note already sounding, if any."""
+    def analyze(self, samples: np.ndarray, prefer: float | None = None,
+                inharmonicity: float | None = None, trust: dict[int, float] | None = None) -> Estimate:
+        """The pitch of the most recent samples (the end of SAMPLES); PREFER, the note already sounding, if any;
+        INHARMONICITY and TRUST, what is known of its string (StringModel), if anything."""
         x = np.asarray(samples, dtype=np.float64)
         if len(x) == 0:
             return Estimate(0.0, 0.0, float("-inf"))
@@ -488,8 +517,86 @@ class Detector:
             # Sin un cuadro fino entero (al empezar a escuchar, o en una máquina lenta) la estimación sería
             # pobre: mejor ninguna, hasta que haya muestras.
             return Estimate(0.0, clarity, level)
-        freq, b, partials = refine(x[-size:], self.rate, guess, self.max_harmonics)
+        freq, b, partials = refine(x[-size:], self.rate, guess, self.max_harmonics,
+                                   inharmonicity=inharmonicity, trust=trust)
         # El refinamiento no debe alejarse del período: si lo hace, algo lo engañó, y el cuadro no dice nada.
         if freq <= 0 or abs(1200 * np.log2(freq / guess)) > 60:
             return Estimate(0.0, clarity, level)
         return Estimate(freq, clarity, level, b, len(partials), tuple(partials))
+
+
+class StringModel:
+    """What is learnt of the string sounding over its frames: its inharmonicity, and how steady each partial is.
+
+    Fitted in one frame, f0 and B trade off one against the other: a frame that reads B high reads the first
+    partial low, and on a real string that swing (several cents) is most of the noise of the reading. And the
+    fundamental of a real string often wavers on its own (its two planes of vibration beat), while its upper
+    partials hold still. So B is averaged over the frames, and each partial is trusted by how little it has
+    wandered: the weight of the fit is (n·A_n)² times V/(V + its variance).
+    """
+
+    def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> None:
+        self.reference = 0.0  # la frecuencia de la nota que se aprende (0: ninguna)
+        self.b = 0.0
+        self.frames = 0
+        # por número de parcial: (media en cents, varianza, cuadros)
+        self.partials: dict[int, tuple[float, float, int]] = {}
+
+    def inharmonicity(self, prefer: float | None) -> float | None:
+        """The B to hold for the note PREFER (the one sounding), or None while it is not known yet."""
+        if prefer is None or self.frames < MODEL_FRAMES or self.reference <= 0:
+            return None
+        # otra nota: lo aprendido no le sirve
+        if abs(1200 * np.log2(prefer / self.reference)) > MODEL_CENTS:
+            return None
+        return self.b
+
+    def trust(self) -> dict[int, float]:
+        """V/(V + variance) of each partial seen in enough frames."""
+        v = TRUST_VARIANCE
+        return {n: v / (v + var) for n, (_, var, k) in self.partials.items() if k >= MODEL_FRAMES}
+
+    def learn(self, est: Estimate, held: float | None) -> None:
+        """Takes what the frame EST says; HELD, the B the frame was analysed with (None: none)."""
+        if not est.found:
+            return
+        if self.reference <= 0 or abs(1200 * np.log2(est.frequency / self.reference)) > MODEL_CENTS:
+            # A new note: everything starts over
+            self.reset()
+            self.reference = est.frequency
+        # B, only from frames with enough partials to tell it
+        if est.harmonics >= 4:
+            self.frames += 1
+            # al principio una media simple; luego, una que olvida poco a poco
+            self.b += (est.inharmonicity - self.b) * max(1.0 / self.frames, MODEL_RATE)
+        if held is None:
+            return
+        # Lo que dice cada parcial de la primera (con el B sostenido), en cents absolutos
+        for n, f, _ in est.partials:
+            one = f * np.sqrt(1 + held) / (n * np.sqrt(1 + held * n * n))
+            c = 1200 * np.log2(one / est.frequency)
+            if abs(c) > MODEL_CENTS:
+                # far from all the others: another sound, not a partial
+                continue
+            c += 1200 * np.log2(est.frequency)
+            mean, var, k = self.partials.get(n, (c, 0.0, 0))
+            k += 1
+            r = c - mean
+            g = max(1.0 / k, TRUST_RATE)
+            # (la varianza se mide alrededor de la media propia de la parcial, no de la lectura: así no se refuerza
+            # a sí misma la parcial que va ganando)
+            mean += g * r
+            var = var + (r * r - var) * g if k > 1 else 0.0
+            self.partials[n] = (mean, var, k)
+
+
+# StringModel: how many frames before what it learnt is used, how far (cents) another note is, how fast B and the
+# steadiness of the partials forget, and V, the variance (cents²) at which a partial counts half
+MODEL_FRAMES = 4
+MODEL_CENTS = 50.0
+MODEL_RATE = 0.03
+TRUST_RATE = 0.1
+TRUST_VARIANCE = 1.0

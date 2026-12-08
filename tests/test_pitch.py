@@ -222,3 +222,37 @@ def test_lowpass_keeps_what_is_under_the_corner():
     assert np.max(np.abs(y[mid] - low[mid])) < 1e-3
     high = 0.5 * np.sin(2 * np.pi * 1600 * t)
     assert pitch.level_db(pitch.lowpass(high, RATE, 400.0)[mid]) < pitch.level_db(high) - 46
+
+
+def test_held_first_puts_every_partial_on_the_first():
+    # Parciales exactos de una cuerda con B conocido: con B sostenido, todas dicen lo mismo
+    b, f1 = 3e-4, 82.41
+    f0 = f1 / np.sqrt(1 + b)
+    ns = np.arange(1, 9)
+    freqs = ns * f0 * np.sqrt(1 + b * ns * ns)
+    amps = 1.0 / ns
+    assert abs(cents(pitch.held_first(ns, freqs, amps, b), f1)) < 1e-9
+    # a partial not trusted at all counts for nothing
+    bad = freqs.copy()
+    bad[0] *= 2 ** (10 / 1200)
+    trust = {n: 1.0 for n in range(2, 9)} | {1: 1e-9}
+    assert abs(cents(pitch.held_first(ns, bad, amps, b, trust), f1)) < 1e-3
+
+
+def test_string_model_learns_and_starts_over():
+    model = pitch.StringModel()
+    # nada sabido aún: no se sostiene ningún B
+    assert model.inharmonicity(110.0) is None
+    partials = tuple((n, 110.0 * n * np.sqrt(1 + 2e-4 * n * n) / np.sqrt(1 + 2e-4), 1.0 / n) for n in range(1, 7))
+    est = pitch.Estimate(110.0, 0.99, -20.0, 2e-4, 6, partials)
+    for _ in range(pitch.MODEL_FRAMES):
+        model.learn(est, None)
+    assert model.inharmonicity(110.0) == pytest.approx(2e-4)
+    # another note is not this string
+    assert model.inharmonicity(220.0) is None
+    for _ in range(pitch.MODEL_FRAMES):
+        model.learn(est, 2e-4)
+    # partials that never moved are fully trusted
+    assert min(model.trust().values()) > 0.99
+    model.learn(pitch.Estimate(147.0, 0.99, -20.0, 0.0, 6, ()), None)
+    assert model.inharmonicity(147.0) is None and not model.partials
