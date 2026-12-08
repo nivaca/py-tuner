@@ -64,3 +64,27 @@ def test_quiet_tones_in_a_noisy_room():
     tone *= 0.01 * 10 ** (5 / 20) / np.sqrt(np.mean(tone ** 2))
     x = np.concatenate([room, tone + 0.01 * rng.normal(size=len(tone))])
     assert any(r.active for r in tuner.analyze_all(x))
+
+
+def test_the_margin_is_a_setting():
+    f = NoiseFloor()
+    feed(f, -50.0, False, 0.0, 1.5)
+    assert f.gate(3.0) == __import__("pytest").approx(-47.0, abs=0.5)
+    # el afinador usa el de la configuración
+    rng = np.random.default_rng(3)
+    room = rng.normal(0, 10 ** (-50 / 20), 2 * RATE)
+    gates = [Tuner(Settings(noise_margin=m), RATE).analyze_all(room)[-1].gate for m in (2.0, 12.0)]
+    assert gates[1] - gates[0] == __import__("pytest").approx(10.0, abs=0.01)
+
+
+def test_a_fading_note_is_read_under_the_old_level():
+    # Una cuerda que se apaga en un cuarto callado (ruido a -70 dBFS): se lee aún bajo -60 dBFS, el nivel de
+    # antes, y el cuarto solo no da altura
+    rng = np.random.default_rng(5)
+    hiss = 10 ** (-70 / 20)
+    x = np.concatenate([np.zeros(RATE), string(110.0, 8.0, snr_db=None, decay=0.6) * 0.3])
+    x += rng.normal(0, hiss, len(x))
+    rs = Tuner(Settings(), RATE).analyze_all(x)
+    read = [r for r in rs if r.raw > 0 and abs(1200 * np.log2(r.raw / 110.0)) < 50]
+    assert min(r.level for r in read) < -64
+    assert not any(r.raw > 0 for r in Tuner(Settings(), RATE).analyze_all(rng.normal(0, hiss, 5 * RATE)))

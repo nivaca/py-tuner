@@ -431,11 +431,28 @@ exponential weights, or to fit a line through it, which follows a peg
 turning with less delay; at the same delay, the trimmed mean of the last
 half second was the steadiest, and it stays.
 
+Trying it on the phone, I found that a note fading out was dropped while I
+could still hear it. Two thresholds stood in its way: the fixed level of
+-60 dBFS, and the 10 dB a sound had to stand over the room's learned
+noise. On a string fading in a quiet room, with the hiss at -70 dBFS, the
+fixed level cut the reading at 6.7 s; at -80 dBFS the margin over the
+noise decided, and it cut at -68 dB with 10 dB, at -72 with 6, and at -76
+with none at all, where the clarity of the frames took over. The room
+alone gave no pitch with any of them, and the guitar recordings gave the
+same notes. So the fixed level is now -80 dBFS and the margin 6 dB, and
+the margin became a setting, "Over the noise" (`--noise-margin`). A saved
+settings file stores every value, so a lower default would not have
+reached anyone who had used the program; a file that has no margin yet and
+still holds the -60 that came with it takes the new level. The onset of a
+pluck had its own test against the fixed level, and with that level so
+low a bump of the room's noise could have passed for a pluck, which lets
+a new note in sooner; it now uses the same gate as the analysis.
+
 
 Testing
 -------
 
-The program has 243 tests, which run all at once with `tools/test.py`,
+The program has 247 tests, which run all at once with `tools/test.py`,
 each file in a process of its own, in about eight seconds.  Most of them
 measure: the open strings of the four instruments must come out within a
 tenth of a cent of their known pitch, with noise the mean error must stay
@@ -453,7 +470,7 @@ most of the time while it fades, and the room alone without a pitch), the
 low-pass, the noise floor (which learns the room, never a note, and lets through a tone 25 dB
 over the noise but not one 5 dB over it), the spectrum's peaks, the
 needle's scales, a string whose fundamental wavers (read from its steady
-partials), and the steady response (an attack left out from its
+partials), a fading string read under the old level of -60 dBFS, and the steady response (an attack left out from its
 first onset while the note stays, a new string taken at once after it
 but a fifth from a ringing string not, and a gliding double bass string
 held to less than half the movement of the normal response).  Others

@@ -141,9 +141,16 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Needle scale"), self.needle_scale)
         self.learn_noise = QCheckBox(tr("Learn the room's noise"))
         self.learn_noise.setChecked(s.learn_noise)
-        self.learn_noise.setToolTip(tr("Ignore what does not stand 10 dB over the background noise, learned while "
+        self.learn_noise.setToolTip(tr("Ignore what does not stand over the background noise, learned while "
                                        "nothing plays. Turn it off to read the faintest tails of a note."))
         form.addRow("", self.learn_noise)
+        self.noise_margin = spin(s.noise_margin, 0, 30, 1, 0, " dB")
+        self.noise_margin.setToolTip(tr("How far a sound must stand over the room's noise to be analysed: lower "
+                                        "reads a fading note longer, higher ignores more of the room."))
+        # solo cuenta si se aprende el ruido
+        self.noise_margin.setEnabled(s.learn_noise)
+        self.learn_noise.toggled.connect(self.noise_margin.setEnabled)
+        form.addRow(tr("Over the noise"), self.noise_margin)
 
         def whole(value: int, lo: int, hi: int) -> QSpinBox:
             box = QSpinBox()
@@ -189,6 +196,7 @@ class SettingsDialog(QDialog):
                        strobe_mode=self.strobe_mode.currentData(),
                        show_trace=self.trace.isChecked(), show_spectrum=self.spectrum.isChecked(),
                        needle_scale=self.needle_scale.currentData(), learn_noise=self.learn_noise.isChecked(),
+                       noise_margin=self.noise_margin.value(),
                        transpose=self.transpose.value(),
                        capo=self.capo.value(), offsets=dict(self.offsets)).validated()
 

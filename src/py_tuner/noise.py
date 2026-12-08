@@ -3,7 +3,7 @@
 Como el nivel de fondo de Strobie (Davorin Šego): el piso sigue el nivel, en dB, mientras no suena nada más
 fuerte; cuando algo sobresale, solo sube muy despacio, para alcanzar un cuarto que se volvió más ruidoso; y
 mientras suena una nota no sube nunca (una nota sostenida, o un seno, se volverían el fondo), solo baja. Un
-sonido cuenta si queda GATE_DB sobre ese piso. Hasta conocer el fondo (LEARN_S de silencio), la puerta no
+sonido cuenta si queda unos dB sobre ese piso (GATE_DB, o los de la configuración). Hasta conocer el fondo (LEARN_S de silencio), la puerta no
 cierra nada: una nota que suena desde el primer instante no pasa por fondo.
 """
 
@@ -13,8 +13,9 @@ import math
 
 # Something this far over the floor is playing: the floor doesn't learn it (it only creeps toward it)
 PLAY_DB = 6.0
-# A sound must stand this far over the floor to be analysed
-GATE_DB = 10.0
+# A sound must stand this far over the floor to be analysed, unless the settings say otherwise (noise_margin).
+# Eran 10 dB: la cola de una nota se perdía mientras aún se oía.
+GATE_DB = 6.0
 # Seconds of background the floor needs before it gates anything
 LEARN_S = 0.5
 # Con qué constante de tiempo sigue el piso al nivel (sin nada sonando) y con cuál se arrastra hacia un sonido
@@ -53,11 +54,12 @@ class NoiseFloor:
         self.floor += (level - self.floor) * (1 - math.exp(-dt / tau))
         self._learned += dt
 
-    def gate(self) -> float | None:
-        """The level a sound must reach (dBFS), or None while the floor is not known yet."""
+    def gate(self, margin: float = GATE_DB) -> float | None:
+        """The level a sound must reach (dBFS), MARGIN dB over the floor, or None while the floor is not known
+        yet."""
         if self.floor is None or self._learned < LEARN_S:
             return None
-        return self.floor + GATE_DB
+        return self.floor + margin
 
     def reset(self) -> None:
         self.__init__()

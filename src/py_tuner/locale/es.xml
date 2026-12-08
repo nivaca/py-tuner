@@ -348,8 +348,8 @@
     <tr>i instrumento   t afinación   s cuerda   c cejilla   n nombres   b alteraciones   v vista   m estroboscopio   h historia   f espectro   g escala   r respuesta   p tono   k diapasón   [ ] { } diapasón ±1   l idioma</tr>
   </text>
   <text>
-    <en>ignore sounds quieter than this (default -60)</en>
-    <tr>ignorar los sonidos más débiles que esto (por omisión -60)</tr>
+    <en>ignore sounds quieter than this (default -80)</en>
+    <tr>ignorar los sonidos más débiles que esto (por omisión -80)</tr>
   </text>
   <text>
     <en>in tune</en>
@@ -724,8 +724,16 @@
     <tr>Fina: los últimos cents ocupan la mitad de cada lado de la escala, y el resto hasta 50 la otra mitad.</tr>
   </text>
   <text>
-    <en>Ignore what does not stand 10 dB over the background noise, learned while nothing plays. Turn it off to read the faintest tails of a note.</en>
-    <tr>Ignorar lo que no sobresale 10 dB del ruido de fondo, aprendido mientras no suena nada. Quítelo para leer las colas más débiles de una nota.</tr>
+    <en>Ignore what does not stand over the background noise, learned while nothing plays. Turn it off to read the faintest tails of a note.</en>
+    <tr>Ignorar lo que no sobresale del ruido de fondo, aprendido mientras no suena nada. Quítelo para leer las colas más débiles de una nota.</tr>
+  </text>
+  <text>
+    <en>How far a sound must stand over the room's noise to be analysed: lower reads a fading note longer, higher ignores more of the room.</en>
+    <tr>Cuánto debe sobresalir un sonido del ruido del cuarto para analizarlo: menos lee más tiempo una nota que se apaga; más ignora más el cuarto.</tr>
+  </text>
+  <text>
+    <en>Over the noise</en>
+    <tr>Sobre el ruido</tr>
   </text>
   <text>
     <en>Learn the room's noise</en>
@@ -756,8 +764,12 @@
     <tr>La escala de la aguja: lineal, o fina (el centro abierto)</tr>
   </text>
   <text>
-    <en>also ignore what does not stand 10 dB over the room's noise, learned while nothing plays (the default)</en>
-    <tr>ignorar también lo que no sobresale 10 dB del ruido del cuarto, aprendido mientras no suena nada (por omisión)</tr>
+    <en>also ignore what does not stand over the room's noise, learned while nothing plays (the default)</en>
+    <tr>ignorar también lo que no sobresale del ruido del cuarto, aprendido mientras no suena nada (por omisión)</tr>
+  </text>
+  <text>
+    <en>how many dB a sound must stand over the room's noise (default 6)</en>
+    <tr>cuántos dB debe sobresalir un sonido del ruido del cuarto (por omisión 6)</tr>
   </text>
   <text>
     <en>hide the spectrum</en>

@@ -14,6 +14,14 @@ AppImage, el wheel y el código, están en
   suena, la inarmonicidad de la cuerda y cuán estable es cada parcial, y
   se fía más de las estables. En grabaciones reales de guitarra la lectura
   se mueve un 40 % menos de un cuadro al siguiente, sin más notas falsas.
+- Una nota que se apaga se lee durante más tiempo. El nivel fijo bajo el
+  cual se ignoran los sonidos es ahora -80 dBFS (era -60), y un sonido
+  debe sobresalir 6 dB del ruido aprendido del cuarto (eran 10). Ese
+  margen es un ajuste nuevo, «Sobre el ruido» en la ventana y
+  `--noise-margin` en la línea de comandos. Una configuración guardada que
+  aún tenga el -60 de fábrica toma el nivel nuevo. Una pulsación debe
+  pasar ahora la misma puerta, así que un golpe del ruido del cuarto no se
+  toma por una.
 
 ## 0.6.2 — 2026-12-01
 

@@ -571,7 +571,7 @@ The button with a gear (\menu{Settings\elipsis}) opens the less frequent setting
 \item[Language] the language of the interface, or the system's; it is used
   from the next time the program starts.
 \item[In tune within] the tolerance, in cents (1 unless changed).
-\item[Ignore below] sounds quieter than this, in dBFS, are ignored ($-60$
+\item[Ignore below] sounds quieter than this, in dBFS, are ignored ($-80$
   unless changed). Raise it in a noisy room.
 \item[Smoothing] how many seconds the reading averages (0.5 unless
   changed): longer is steadier, shorter follows faster.
@@ -584,8 +584,11 @@ The button with a gear (\menu{Settings\elipsis}) opens the less frequent setting
 \item[Show the spectrum] the spectrum and its peaks
   (section~\ref{sec:spectrum}).
 \item[Learn the room's noise] (on unless changed) ignore what does not
-  stand 10~dB over the background noise, learned while nothing plays
+  stand over the background noise, learned while nothing plays
   (section~\ref{sec:how}).
+\item[Over the noise] how many dB a sound must stand over that noise (6
+  unless changed): lower reads a fading note longer, higher ignores more
+  of the room.
 \item[Show the history] the history of the deviation
   (section~\ref{sec:history}).
 \item[Transpose, Capo, Offsets] section~\ref{sec:offsets}.
@@ -703,6 +706,7 @@ Option & What it does\\
 \texttt{-{}-needle} & \texttt{linear} or \texttt{fine}\\
 \texttt{-{}-learn-noise} & ignore what does not stand over the room's noise\\
 \texttt{-{}-no-learn-noise} & only the fixed level of \texttt{-{}-min-level}\\
+\texttt{-{}-noise-margin DB} & how far a sound must stand over the room's noise\\
 \texttt{-{}-language} & \texttt{en} or \texttt{es}\\
 \texttt{-{}-save} & keep the options given as the new settings\\
 \bottomrule
@@ -729,7 +733,8 @@ Before any of this, a sound must be loud enough. Besides the fixed level of
 \menu{Ignore below}, py-tuner learns the noise of the room while nothing
 plays, as Strobie does: the floor follows the level when nothing sounds,
 only creeps up under a sound, and never rises during a note, which would
-otherwise become the background. A sound must stand 10~dB over that floor.
+otherwise become the background. A sound must stand 6~dB over that floor
+(\menu{Over the noise}).
 Both are measured only in the band of the notes, up to twice the highest
 note searched, where a low note is not lost in the hiss of the room. The
 level bar shows that level, and marks the threshold in use.

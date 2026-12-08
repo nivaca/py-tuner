@@ -159,15 +159,16 @@ class Tuner:
 
     def analyze(self, samples: np.ndarray, now: float) -> Reading:
         """The reading after the newest SAMPLES (their end is at time NOW, in seconds)."""
-        onset = self._onset(samples, now)
-        # La nota que suena orienta la elección de la octava, salvo justo después de pulsar.
-        prefer = None if self.stabilizer.recent_onset(now) else self.stabilizer.centre_frequency()
-        # La puerta: el nivel fijo, o el ruido del cuarto aprendido y 10 dB más, el mayor de los dos.
+        # La puerta: el nivel fijo, o el ruido del cuarto aprendido y noise_margin dB más, el mayor de los dos.
         gate = self.settings.min_level
-        learned = self.noise.gate() if self.settings.learn_noise else None
+        learned = self.noise.gate(self.settings.noise_margin) if self.settings.learn_noise else None
         if learned is not None:
             gate = max(gate, learned)
         self.detector.min_level = gate
+        # (a pluck must pass the same gate: with the fixed level low, a bump of the room's noise is no pluck)
+        onset = self._onset(samples, now, gate)
+        # La nota que suena orienta la elección de la octava, salvo justo después de pulsar.
+        prefer = None if self.stabilizer.recent_onset(now) else self.stabilizer.centre_frequency()
         # La cuerda que suena, como se ha ido aprendiendo: su B y cuánto fiarse de cada parcial
         held = self.model.inharmonicity(prefer)
         trust = self.model.trust() if held is not None else None
@@ -192,7 +193,7 @@ class Tuner:
         offset = self.settings.offsets.get(notes.OFFSET_NAMES[midi % 12], 0.0)
         return notes.frequency(midi, self.settings.a4) * 2 ** (offset / 1200)
 
-    def _onset(self, samples: np.ndarray, now: float) -> bool:
+    def _onset(self, samples: np.ndarray, now: float, gate: float | None = None) -> bool:
         """Whether the newest samples are a pluck: their level jumps ONSET_RATIO over the envelope."""
         n = max(1, int(HOP * self.rate))
         newest = np.asarray(samples[-n:], dtype=np.float64)
@@ -200,7 +201,7 @@ class Tuner:
         last = getattr(self, "_env_time", None)
         env = getattr(self, "_envelope", 0.0)
         dt = HOP if last is None else max(0.0, now - last)
-        onset = amp > ONSET_RATIO * env and 20 * np.log10(amp + 1e-12) > self.settings.min_level
+        onset = amp > ONSET_RATIO * env and 20 * np.log10(amp + 1e-12) > (self.settings.min_level if gate is None else gate)
         # la envolvente sigue al nivel, más despacio cuanto más largo ONSET_ENVELOPE_S
         k = 1 - np.exp(-dt / ONSET_ENVELOPE_S) if dt > 0 else 1.0
         self._envelope = env + (amp - env) * k

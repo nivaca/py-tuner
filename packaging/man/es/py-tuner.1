@@ -62,10 +62,13 @@ usar el canal N (desde 1) o la mezcla de todos
 leer un archivo WAV en lugar de la tarjeta de sonido
 .TP
 .B \-\-min\-level
-ignorar los sonidos más débiles que esto (por omisión \-60)
+ignorar los sonidos más débiles que esto (por omisión \-80)
 .TP
 .B \-\-learn\-noise
-ignorar también lo que no sobresale 10 dB del ruido del cuarto, aprendido mientras no suena nada (por omisión)
+ignorar también lo que no sobresale del ruido del cuarto, aprendido mientras no suena nada (por omisión)
+.TP
+.B \-\-noise\-margin
+cuántos dB debe sobresalir un sonido del ruido del cuarto (por omisión 6)
 .TP
 .B \-\-no\-learn\-noise
 solo el nivel fijo de \-\-min\-level

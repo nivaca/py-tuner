@@ -13,7 +13,7 @@ import os
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from . import instruments, interface, notes
+from . import instruments, interface, noise, notes
 
 DISPLAYS = ("both", "needle", "strobe")
 # (los de display.NEEDLE_SCALES: lineal, o fina, con el centro abierto)
@@ -24,6 +24,11 @@ MAX_OFFSET = 50.0
 STROBE_MODES = ("vernier", "harmonics")
 # (los de tuner.RESPONSES: normal, o estable, para el contrabajo y las cuerdas graves que suenan movidas)
 RESPONSES = ("normal", "steady")
+# El nivel más bajo que se analiza (dBFS), y cuántos dB sobre el ruido aprendido del cuarto debe quedar un
+# sonido. Antes eran -60 y 10: la cola de una nota se perdía mientras aún se oía.
+DEFAULT_MIN_LEVEL = -80.0
+OLD_MIN_LEVEL = -60.0
+DEFAULT_NOISE_MARGIN = noise.GATE_DB
 
 
 @dataclass
@@ -36,8 +41,8 @@ class Settings:
     (index or part of its name; None: the default one). rate: sample rate
     (None: the device's). channel: "mix" or a channel number from 1.
     min_level: the quietest sound analysed, dBFS. learn_noise: also ignore
-    what does not stand 10 dB over the room's noise, learned while nothing
-    plays. smoothing: seconds the
+    what does not stand noise_margin dB over the room's noise, learned while
+    nothing plays. smoothing: seconds the
     reading averages. periods: periods of the note in each fine frame.
     response: "normal" or "steady" (the attack of each pluck left out, a
     longer average, the quiet tail still read, a slower needle: for the
@@ -64,8 +69,9 @@ class Settings:
     device: str | None = None
     rate: int | None = None
     channel: str = "mix"
-    min_level: float = -60.0
+    min_level: float = DEFAULT_MIN_LEVEL
     learn_noise: bool = True
+    noise_margin: float = DEFAULT_NOISE_MARGIN
     smoothing: float = 0.5
     periods: float = 16.0
     response: str = "normal"
@@ -97,6 +103,7 @@ class Settings:
             "channel": lambda v: v == "mix" or (str(v).isdigit() and int(v) >= 1),
             "min_level": lambda v: -120 <= float(v) <= 0,
             "learn_noise": lambda v: isinstance(v, bool),
+            "noise_margin": lambda v: 0 <= float(v) <= 30,
             "smoothing": lambda v: 0.05 <= float(v) <= 5,
             "periods": lambda v: 4 <= float(v) <= 64,
             "response": lambda v: v in RESPONSES,
@@ -121,7 +128,7 @@ class Settings:
                 ok = False
             if not ok:
                 setattr(out, f.name, getattr(good, f.name))
-        for name in ("a4", "min_level", "smoothing", "periods", "tolerance"):
+        for name in ("a4", "min_level", "noise_margin", "smoothing", "periods", "tolerance"):
             setattr(out, name, float(getattr(out, name)))
         # (sin las de cero, y en el orden de la escala)
         out.offsets = {k: round(float(out.offsets[k]), 2) for k in notes.OFFSET_NAMES
@@ -149,6 +156,10 @@ def load(where: Path | None = None) -> Settings:
     if not isinstance(data, dict):
         return Settings()
     known = {f.name for f in fields(Settings)}
+    if "noise_margin" not in data and data.get("min_level") == OLD_MIN_LEVEL:
+        # Un archivo de antes de noise_margin con el nivel de fábrica de entonces: toma el de ahora, más bajo (nadie
+        # lo eligió; venía puesto)
+        del data["min_level"]
     return Settings(**{k: v for k, v in data.items() if k in known}).validated()
 
 

@@ -581,7 +581,7 @@ El botón con una rueda dentada (\menu{Configuración\elipsis}) abre los ajustes
   próxima vez que se abra el programa.
 \item[Afinada a menos de] la tolerancia, en cents (1 si no se cambia).
 \item[Ignorar por debajo de] los sonidos más débiles que esto, en dBFS, se
-  ignoran ($-60$ si no se cambia). Súbalo en un cuarto ruidoso.
+  ignoran ($-80$ si no se cambia). Súbalo en un cuarto ruidoso.
 \item[Suavizado] cuántos segundos promedia la lectura (0,5 si no se
   cambia): más es más estable, menos sigue más rápido.
 \item[Cuadro de análisis] la longitud de cada cuadro, en períodos de la
@@ -593,8 +593,11 @@ El botón con una rueda dentada (\menu{Configuración\elipsis}) abre los ajustes
 \item[Mostrar el espectro] el espectro y sus picos
   (sección~\ref{sec:spectrum}).
 \item[Aprender el ruido del cuarto] (activo si no se cambia) ignorar lo que
-  no sobresale 10~dB del ruido de fondo, aprendido mientras no suena nada
+  no sobresale del ruido de fondo, aprendido mientras no suena nada
   (sección~\ref{sec:how}).
+\item[Sobre el ruido] cuántos dB debe sobresalir un sonido de ese ruido (6
+  si no se cambia): menos lee más tiempo una nota que se apaga; más ignora
+  más el cuarto.
 \item[Mostrar la historia] la historia de la desviación
   (sección~\ref{sec:history}).
 \item[Transponer, Cejilla, Desviaciones] sección~\ref{sec:offsets}.
@@ -712,6 +715,7 @@ Opción & Lo que hace\\
 \texttt{-{}-needle} & \texttt{linear} o \texttt{fine}\\
 \texttt{-{}-learn-noise} & ignorar lo que no sobresale del ruido del cuarto\\
 \texttt{-{}-no-learn-noise} & solo el nivel fijo de \texttt{-{}-min-level}\\
+\texttt{-{}-noise-margin DB} & cuánto debe sobresalir un sonido del ruido del cuarto\\
 \texttt{-{}-language} & \texttt{es} o \texttt{en}\\
 \texttt{-{}-save} & guardar las opciones dadas como la nueva configuración\\
 \bottomrule
@@ -738,8 +742,8 @@ Antes de todo esto, un sonido debe ser lo bastante fuerte. Además del
 nivel fijo de \menu{Ignorar por debajo de}, py-tuner aprende el ruido del
 cuarto mientras no suena nada, como Strobie: el piso sigue al nivel cuando
 no suena nada, solo sube despacio bajo un sonido y nunca sube durante una
-nota, que si no se volvería el fondo. Un sonido debe sobresalir 10~dB de
-ese piso. Los dos se miden solo en la banda de las notas, hasta el doble de
+nota, que si no se volvería el fondo. Un sonido debe sobresalir 6~dB de
+ese piso (\menu{Sobre el ruido}). Los dos se miden solo en la banda de las notas, hasta el doble de
 la nota más aguda que se busca, donde una nota grave no se pierde en el
 soplido del cuarto. La barra de nivel muestra ese nivel y marca el umbral
 que rige.

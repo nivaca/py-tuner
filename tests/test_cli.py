@@ -203,3 +203,11 @@ def test_fork_command_sounds_until_stopped(monkeypatch, capsys):
     assert app.main(["fork", "-i", "double-bass", "1"]) == 0
     assert events == [("start", 41.203), ("stop",)]
     assert "E1" in capsys.readouterr().out
+
+
+def test_noise_margin_option():
+    assert parse("--noise-margin", "3").noise_margin == 3.0
+    assert parse().noise_margin == settings.DEFAULT_NOISE_MARGIN
+    # fuera del margen de la configuración (0 a 30 dB)
+    with pytest.raises(ValueError):
+        parse("--noise-margin", "40")

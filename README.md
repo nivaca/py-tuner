@@ -42,8 +42,8 @@ What it does
   spread out.
 - A steady response for the double bass, whose pitch moves as it sounds:
   the attack of each pluck left out, a longer average and a slower needle.
-- Sounds that don't stand 10 dB over the room's noise, learned while
-  nothing plays, are ignored.
+- Sounds that don't stand 6 dB over the room's noise, learned while
+  nothing plays, are ignored (a setting).
 - Offsets of a few cents for any note, the names transposed for a
   transposing instrument, a capo, and a reference tone.
 - A tuning fork: the reference note sounds until it is stopped, and can be

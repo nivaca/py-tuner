@@ -70,10 +70,12 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("-c", "--channel", metavar="mix|N", help=tr("use channel N (from 1) or the mix of all"))
     g.add_argument("-f", "--file", metavar="WAV", help=tr("read a WAV file instead of the sound card"))
     g.add_argument("--min-level", type=float, metavar="DBFS",
-                   help=tr("ignore sounds quieter than this (default -60)"))
+                   help=tr("ignore sounds quieter than this (default -80)"))
     g.add_argument("--learn-noise", dest="learn_noise", action="store_const", const=True,
-                   help=tr("also ignore what does not stand 10 dB over the room's noise, learned while nothing "
-                           "plays (the default)"))
+                   help=tr("also ignore what does not stand over the room's noise, learned while nothing plays "
+                           "(the default)"))
+    g.add_argument("--noise-margin", type=float, metavar="DB",
+                   help=tr("how many dB a sound must stand over the room's noise (default 6)"))
     g.add_argument("--no-learn-noise", dest="learn_noise", action="store_const", const=False,
                    help=tr("only the fixed level of --min-level"))
     g.add_argument("--smoothing", type=float, metavar="SECONDS",
@@ -170,7 +172,7 @@ def apply(args: argparse.Namespace, base: Settings) -> Settings:
         value = getattr(args, name)
         if value is not None and not low <= value <= high:
             raise ValueError(tr("--{option} must be from {low} to {high}", option=name, low=low, high=high))
-    for name in ("tolerance", "device", "rate", "min_level", "smoothing", "periods", "display", "language",
+    for name in ("tolerance", "device", "rate", "min_level", "noise_margin", "smoothing", "periods", "display", "language",
                  "strobe_mode", "show_trace", "transpose", "capo", "show_spectrum", "needle_scale",
                  "learn_noise", "response"):
         value = getattr(args, name)
@@ -181,7 +183,7 @@ def apply(args: argparse.Namespace, base: Settings) -> Settings:
             raise ValueError(tr("--channel must be mix or a number from 1"))
         s.channel = args.channel
     checked = s.validated()
-    for name in ("tolerance", "rate", "min_level", "smoothing", "periods"):
+    for name in ("tolerance", "rate", "min_level", "noise_margin", "smoothing", "periods"):
         if getattr(args, name) is not None and getattr(checked, name) != getattr(s, name):
             raise ValueError(tr("--{option} {value} is out of range", option=name.replace("_", "-"),
                                 value=getattr(args, name)))

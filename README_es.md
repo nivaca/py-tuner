@@ -44,8 +44,8 @@ Lo que hace
 - Una respuesta estable para el contrabajo, cuya altura se mueve mientras
   suena: sin el ataque de cada pulsación, con un promedio más largo y una
   aguja más lenta.
-- Se ignoran los sonidos que no sobresalen 10 dB del ruido del cuarto,
-  aprendido mientras no suena nada.
+- Se ignoran los sonidos que no sobresalen 6 dB del ruido del cuarto,
+  aprendido mientras no suena nada (se puede cambiar).
 - Desviaciones de unos cents para cualquier nota, los nombres transpuestos
   para un instrumento transpositor, una cejilla y un tono de referencia.
 - Un diapasón: la nota de referencia suena hasta que se detiene, y puede

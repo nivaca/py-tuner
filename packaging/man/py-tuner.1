@@ -62,10 +62,13 @@ use channel N (from 1) or the mix of all
 read a WAV file instead of the sound card
 .TP
 .B \-\-min\-level
-ignore sounds quieter than this (default \-60)
+ignore sounds quieter than this (default \-80)
 .TP
 .B \-\-learn\-noise
-also ignore what does not stand 10 dB over the room's noise, learned while nothing plays (the default)
+also ignore what does not stand over the room's noise, learned while nothing plays (the default)
+.TP
+.B \-\-noise\-margin
+how many dB a sound must stand over the room's noise (default 6)
 .TP
 .B \-\-no\-learn\-noise
 only the fixed level of \-\-min\-level

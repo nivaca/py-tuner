@@ -63,3 +63,16 @@ def test_new_settings_are_checked():
 def test_response_is_checked():
     assert Settings(response="steady").validated().response == "steady"
     assert Settings(response="sluggish").validated().response == "normal"
+
+
+def test_an_old_file_takes_the_new_level(config_home):
+    # Un archivo de antes, con el -60 que venía de fábrica: toma el de ahora, más bajo
+    settings.path().parent.mkdir(parents=True, exist_ok=True)
+    settings.path().write_text(json.dumps({"min_level": -60.0, "a4": 442.0}), encoding="utf-8")
+    s = settings.load()
+    assert s.min_level == settings.DEFAULT_MIN_LEVEL < -60 and s.a4 == 442.0
+    # a level chosen, or a file that already has the margin, is kept
+    settings.path().write_text(json.dumps({"min_level": -55.0}), encoding="utf-8")
+    assert settings.load().min_level == -55.0
+    settings.path().write_text(json.dumps({"min_level": -60.0, "noise_margin": 4.0}), encoding="utf-8")
+    assert (settings.load().min_level, settings.load().noise_margin) == (-60.0, 4.0)

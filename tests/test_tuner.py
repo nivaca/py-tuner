@@ -152,9 +152,10 @@ def test_a_pluck_is_an_onset():
     tuner = Tuner(Settings(), RATE)
     quiet = 0.001 * string(110.0, seconds=0.5, snr_db=None)
     loud = string(110.0, seconds=0.5, snr_db=None)
-    assert not tuner._onset(quiet, 0.5)
-    assert not tuner._onset(quiet, 0.525)
-    assert tuner._onset(loud, 0.55)
+    # under the gate (here -60 dBFS) a jump is no pluck
+    assert not tuner._onset(quiet, 0.5, -60.0)
+    assert not tuner._onset(quiet, 0.525, -60.0)
+    assert tuner._onset(loud, 0.55, -60.0)
 
 
 def test_the_note_held_holds_past_halfway():
