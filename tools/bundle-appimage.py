@@ -25,12 +25,16 @@ PortAudio la hace tools/build-libs.py (en build/libs) si todavía no está.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import urllib.request
@@ -70,6 +74,39 @@ PRUNE_GLOBS = ["PySide6/*.pyi", "PySide6/Qt/lib/libQt6Designer*", "PySide6/Qt/li
 DESKTOP = (ROOT / "packaging" / f"{APP_ID}.desktop").read_text(encoding="utf-8")
 LIBS = ("libportaudio.so.2",)  # (made by tools/build-libs.py)
 
+# Las bibliotecas de X11 que Qt 6.5 y posteriores piden y que muchos sistemas no traen (un Ubuntu 22.04 recién
+# instalado no tiene libxcb-cursor; véase packaging/appimage/x11_libs.py). Vienen de Debian 10, para glibc 2.28,
+# más vieja que la que pide el resto de la AppImage (libxcb-util.so.1 viene de Debian 11, y solo pide símbolos
+# viejos de glibc). Cada paquete con su suma SHA256.
+DEBIAN = "https://archive.debian.org/debian/"
+X11_DEBS = (
+    ("pool/main/x/xcb-util/libxcb-util0_0.3.8-3+b2_amd64.deb",
+     "175287e26cf38c72c8bbdb3fb1ce8bbea6bd8d5663b6c1cd24795df09da68f5d"),
+    ("pool/main/x/xcb-util/libxcb-util1_0.4.0-1+b1_amd64.deb",
+     "4c48af51fb2ac1be0490067e7450aeda27bf6c6c395165de02199eee4835336f"),
+    ("pool/main/x/xcb-util-renderutil/libxcb-render-util0_0.3.9-1+b1_amd64.deb",
+     "be4b38a63e65c84e2f1322f044d05a9baa677e0f3dc68b742a0a109a3ff40ae9"),
+    ("pool/main/x/xcb-util-image/libxcb-image0_0.4.0-1+b2_amd64.deb",
+     "ba84ffa64521f1cb49d672f8fb6d8761097239500b17cd7ce591c952f0529ec3"),
+    ("pool/main/x/xcb-util-cursor/libxcb-cursor0_0.1.1-4_amd64.deb",
+     "bab731cd0143303f77461dd0a03ad20807bd3d767d5d6af6a11ff99c3b7aeac3"),
+    ("pool/main/x/xcb-util-wm/libxcb-icccm4_0.4.1-1.1_amd64.deb",
+     "f323194cb04cd4e5ae064fafec39db6dcf8a431cbd65a0bc53fa6c359862d8ff"),
+    ("pool/main/x/xcb-util-keysyms/libxcb-keysyms1_0.4.0-1+b2_amd64.deb",
+     "aed1436db9a3e63b10d00c4ed16248b5c82b5dd2963a83a761f406af65eb4b49"),
+    ("pool/main/libx/libxcb/libxcb-xkb1_1.13.1-2_amd64.deb",
+     "9e5d709c0644ec44b4d73a7fcb48f87e3d0885fc1adaeb419dc6cc2394934754"),
+    # (libxkbcommon and its x11 library go together, of the same version)
+    ("pool/main/libx/libxkbcommon/libxkbcommon0_0.8.2-1_amd64.deb",
+     "a93729f1d325598ad9c6a7ffe00c464fbe276181a3a124855041c1e303175f0c"),
+    ("pool/main/libx/libxkbcommon/libxkbcommon-x11-0_0.8.2-1_amd64.deb",
+     "ba870cd0d5960ca62afa72e41b43ef24aec0f48f33f3f48e64dda6109e150f61"),
+)
+# Su carpeta en la AppImage (AppRun la da en $PY_TUNER_X11_LIBS), y lo que las carga al arrancar Python, que va
+# al final de su sitecustomize.py
+X11_FOLDER = "opt/x11-libs"
+X11_HOOK = ROOT / "packaging" / "appimage" / "x11_libs.py"
+
 # %(python)s: the interpreter, relative to the AppDir
 APPRUN = r"""#!/bin/bash
 #  Starts py-tuner in the AppImage (made by tools/bundle-appimage.py).
@@ -82,6 +119,9 @@ export PYTHONDONTWRITEBYTECODE=1
 #  another Python's settings
 export PYTHONNOUSERSITE=1
 unset PYTHONPATH PYTHONHOME PYTHONSTARTUP VIRTUAL_ENV
+#  The X11 libraries that Qt needs, for systems without them (loaded at the
+#  end of the Python's sitecustomize.py)
+[ -d "$APPDIR/%(x11)s" ] && export PY_TUNER_X11_LIBS="$APPDIR/%(x11)s"
 exec "$PYTHON" -m py_tuner "$@"
 """
 
@@ -140,6 +180,61 @@ def wheel(folder: Path) -> Path:
     return found[0]
 
 
+def deb_files(deb: bytes) -> dict[str, bytes]:
+    """{path: contents} of the files and links (as b"link:TARGET") in the data of the Debian package DEB."""
+    if not deb.startswith(b"!<arch>\n"):
+        raise OSError("not a Debian package")
+    at, data = 8, None
+    # Un archivo ar: cabeceras de 60 bytes, y cada miembro de largo par
+    while at + 60 <= len(deb):
+        member = deb[at:at + 16].decode("ascii").strip().rstrip("/")
+        size = int(deb[at + 48:at + 58].decode("ascii").strip())
+        if member.startswith("data.tar"):
+            data = deb[at + 60:at + 60 + size]
+        at += 60 + size + (size % 2)
+    if data is None:
+        raise OSError("not a Debian package")
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        for m in t.getmembers():
+            path = m.name.lstrip("./")
+            if m.issym():
+                out[path] = b"link:" + m.linkname.encode()
+            elif m.isfile():
+                out[path] = t.extractfile(m).read()
+    return out
+
+
+def x11_libs(folder: Path):
+    """The libraries of X11_DEBS in FOLDER, each under its soname (libxcb-cursor.so.0), and the copyright notice of
+    each package in FOLDER/copyright/; downloaded if need be and checked against their sums."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for path, sha256 in X11_DEBS:
+        deb = download(DEBIAN + path, cache_dir() / path.rsplit("/", 1)[1])
+        data = deb.read_bytes()
+        if hashlib.sha256(data).hexdigest() != sha256:
+            deb.unlink()  # (que la próxima vez se baje otra vez)
+            raise OSError(f"{deb} does not have the expected SHA256 sum")
+        files = deb_files(data)
+        # Su aviso de copyright y licencia, que debe ir con las copias
+        package = Path(path).name.split("_")[0]
+        notice = files.get(f"usr/share/doc/{package}/copyright")
+        if notice is not None and not notice.startswith(b"link:"):
+            (folder / "copyright").mkdir(exist_ok=True)
+            (folder / "copyright" / package).write_bytes(notice)
+        for member, contents in files.items():
+            # El soname es un enlace (libxcb-cursor.so.0 -> libxcb-cursor.so.0.0.0): se copia el archivo, con ese
+            # nombre
+            base = member.rsplit("/", 1)[-1]
+            if not re.fullmatch(r"lib[\w+-]+\.so\.\d+", base):
+                continue
+            if contents.startswith(b"link:"):
+                contents = files.get(os.path.normpath(os.path.join(os.path.dirname(member),
+                                                                   contents[5:].decode())))
+            if contents is not None:
+                (folder / base).write_bytes(contents)
+
+
 def make_appdir(appdir: Path, whl: Path, libs: Path):
     """Turn the AppDir of the Python into that of py-tuner."""
     pythons = [p for p in sorted(appdir.glob("opt/python3*/bin/python3.*")) if not p.name.endswith("-config")]
@@ -154,6 +249,12 @@ def make_appdir(appdir: Path, whl: Path, libs: Path):
                     "--no-warn-script-location", "--disable-pip-version-check", "--quiet",
                     str(whl)], check=True, env=env)
     site = next(appdir.glob("opt/python3*/lib/python3.*/site-packages"))
+    # Las bibliotecas de X11 que pueden faltar en el sistema, y quien las carga: el sitecustomize.py de este
+    # Python (el suyo, con lo nuestro al final), que corre antes que nada del programa
+    say("Adding the X11 libraries that Qt needs ...")
+    x11_libs(appdir / X11_FOLDER)
+    with open(site / "sitecustomize.py", "a", encoding="utf-8") as f:
+        f.write("\n\n" + X11_HOOK.read_text(encoding="utf-8"))
     # PortAudio, la de tools/build-libs.py: audio.py la busca en lib/.
     lib = site / "py_tuner" / "lib"
     lib.mkdir(exist_ok=True)
@@ -177,7 +278,7 @@ def make_appdir(appdir: Path, whl: Path, libs: Path):
             else:
                 path.unlink()
     apprun = appdir / "AppRun"
-    apprun.write_text(APPRUN % {"python": python.relative_to(appdir)},
+    apprun.write_text(APPRUN % {"python": python.relative_to(appdir), "x11": X11_FOLDER},
                       encoding="utf-8", newline="\n")
     apprun.chmod(0o755)
     (appdir / f"{APP_ID}.desktop").write_text(DESKTOP, encoding="utf-8", newline="\n")

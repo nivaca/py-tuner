@@ -39,7 +39,19 @@ The RPM uses Fedora's packages of NumPy, sounddevice, PortAudio and
 PySide6. The AppImage carries its own Python
 ([python-appimage](https://github.com/niess/python-appimage), Python under
 PSF-2.0), and a PortAudio compiled by `tools/build-libs.py` from its
-source.
+source. It also carries, in `opt/x11-libs/`, the X11 libraries that Qt 6.5
+and later needs and many systems lack: libxcb-cursor, libxcb-icccm,
+libxcb-image, libxcb-keysyms, libxcb-render-util and libxcb-util
+([xcb-util](https://gitlab.freedesktop.org/xorg/lib), by the X.Org
+Foundation and others), libxcb-xkb
+([libxcb](https://gitlab.freedesktop.org/xorg/lib/libxcb)) and libxkbcommon
+with libxkbcommon-x11 ([libxkbcommon](https://xkbcommon.org/), by Daniel
+Stone, Ran Benita and others). They are the compiled libraries of
+[Debian 10](https://archive.debian.org/debian/) (libxcb-util.so.1 from
+Debian 11), copied unchanged with the copyright notice of each package,
+under the MIT and X11 licences (Debian's own packaging files under
+GPL-2.0-or-later); the AppImage loads them only when the system lacks them
+(`packaging/appimage/x11_libs.py`).
 
 
 What it learnt from other programs

@@ -6,6 +6,15 @@ the wheel and the source, are on
 
 ## Unreleased
 
+- **The AppImage opens its window on systems without the X11 libraries
+  that Qt 6.5 and later needs**: on a new Ubuntu 22.04, which has no
+  `libxcb-cursor`, `libxkbcommon-x11` and six others, it ended with "no Qt
+  platform plugin could be initialized". It now carries them, from Debian
+  10, in `opt/x11-libs/`, pinned by their SHA256 sums and with their
+  copyright notices, and `packaging/appimage/x11_libs.py`, at the end of
+  its Python's `sitecustomize.py`, loads each one only when the system
+  lacks it (libxkbcommon and its x11 library together).
+  `docs/THIRD-PARTY.md` credits them.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-tuner-VERSION-source.zip`, made by `git archive`, manuals included),
   with its signature, a signed `SHA256SUMS` and the public key; before, it

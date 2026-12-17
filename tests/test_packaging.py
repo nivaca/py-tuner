@@ -138,7 +138,7 @@ def test_the_appimage_starts_the_program(tmp_path):
     fake.write_text('#!/bin/bash\necho "$@"\n')  # (says what it was asked to run)
     fake.chmod(0o755)
     apprun = tmp_path / "AppRun"
-    apprun.write_text(bundle.APPRUN % {"python": "python"})
+    apprun.write_text(bundle.APPRUN % {"python": "python", "x11": "opt/x11-libs"})
     apprun.chmod(0o755)
     out = subprocess.run([str(apprun), "tui", "-a", "442"], capture_output=True, text=True, check=True,
                          env={"PATH": "/usr/bin:/bin", "PYTHONPATH": "/elsewhere"}).stdout.strip()
@@ -195,3 +195,86 @@ def test_keep_in_dist(tmp_path):
     assert release.keep_in_dist(tmp_path) == 0
     names = sorted(p.name for p in dist.iterdir())
     assert names == sorted(["py-tuner-0.0.1-1.fc45.noarch.rpm", Path(release.SDIST).name, Path(release.ZIP).name])
+
+
+def _bundle():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bundle_x11", ROOT / "tools" / "bundle-appimage.py")
+    bundle = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bundle)
+    return bundle
+
+
+def _fake_deb(files: dict, links: dict) -> bytes:
+    """A Debian package with FILES {path: bytes} and LINKS {path: target} in its data.tar.xz."""
+    import io
+    import tarfile
+
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w:xz") as t:
+        for path, contents in files.items():
+            info = tarfile.TarInfo("./" + path)
+            info.size = len(contents)
+            t.addfile(info, io.BytesIO(contents))
+        for path, target in links.items():
+            info = tarfile.TarInfo("./" + path)
+            info.type = tarfile.SYMTYPE
+            info.linkname = target
+            t.addfile(info)
+    out = b"!<arch>\n"
+    for member, body in (("debian-binary", b"2.0\n"), ("data.tar.xz", data.getvalue())):
+        out += f"{member:<16}{0:<12}{0:<6}{0:<6}{100644:<8}{len(body):<10}`\n".encode() + body
+        if len(body) % 2:
+            out += b"\n"
+    return out
+
+
+def test_the_x11_libraries_under_their_soname(tmp_path, monkeypatch):
+    """Each library of the Debian packages goes in under its soname, with the package's copyright notice."""
+    import hashlib
+
+    bundle = _bundle()
+    lib = "usr/lib/x86_64-linux-gnu/"
+    deb = _fake_deb({lib + "libxcb-cursor.so.0.0.0": b"ELF cursor",
+                     "usr/share/doc/libxcb-cursor0/copyright": b"MIT notice",
+                     "usr/share/doc/libxcb-cursor0/README": b"text"},
+                    {lib + "libxcb-cursor.so.0": "libxcb-cursor.so.0.0.0"})
+    path = tmp_path / "libxcb-cursor0_0.1_amd64.deb"
+    path.write_bytes(deb)
+    monkeypatch.setattr(bundle, "download", lambda url, to: path)  # (nada se descarga)
+    monkeypatch.setattr(bundle, "X11_DEBS", (("pool/x/libxcb-cursor0_0.1_amd64.deb",
+                                              hashlib.sha256(deb).hexdigest()),))
+    out = tmp_path / "libs"
+    bundle.x11_libs(out)
+    assert sorted(p.name for p in out.iterdir()) == ["copyright", "libxcb-cursor.so.0"]
+    assert (out / "libxcb-cursor.so.0").read_bytes() == b"ELF cursor"
+    assert (out / "copyright" / "libxcb-cursor0").read_bytes() == b"MIT notice"
+    # A wrong sum stops the build, and the package is deleted, to be downloaded again
+    monkeypatch.setattr(bundle, "X11_DEBS", (("pool/x/libxcb-cursor0_0.1_amd64.deb", "0" * 64),))
+    with pytest.raises(OSError):
+        bundle.x11_libs(tmp_path / "other")
+    assert not path.exists()
+    with pytest.raises(OSError):
+        bundle.deb_files(b"not an archive")
+
+
+def test_the_x11_packages_are_pinned():
+    bundle = _bundle()
+    for path, sha256 in bundle.X11_DEBS:
+        assert path.startswith("pool/main/"), path
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256)
+    assert bundle.X11_HOOK.is_file()
+    assert "PY_TUNER_X11_LIBS" in bundle.APPRUN
+
+
+def test_the_x11_hook_does_nothing_without_its_folder(monkeypatch):
+    """Outside the AppImage (no folder), the hook loads nothing."""
+    import importlib.util
+
+    monkeypatch.delenv("PY_TUNER_X11_LIBS", raising=False)
+    spec = importlib.util.spec_from_file_location("x11_hook", ROOT / "packaging" / "appimage" / "x11_libs.py")
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    assert hook._py_tuner_x11_libs() == []
+    assert hook._py_tuner_x11_libs("/no/such/folder") == []

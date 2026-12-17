@@ -6,6 +6,15 @@ AppImage, el wheel y el código, están en
 
 ## Sin publicar
 
+- **La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que
+  Qt 6.5 y posteriores necesitan**: en un Ubuntu 22.04 recién instalado,
+  que no tiene `libxcb-cursor`, `libxkbcommon-x11` ni otras seis, terminaba
+  con “no Qt platform plugin could be initialized”. Ahora las lleva, de
+  Debian 10, en `opt/x11-libs/`, fijadas por sus sumas SHA256 y con sus
+  avisos de copyright, y `packaging/appimage/x11_libs.py`, al final del
+  `sitecustomize.py` de su Python, carga cada una solo si el sistema no la
+  tiene (libxkbcommon y su biblioteca x11, juntas). `docs/TERCEROS_es.md`
+  las acredita.
 - El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
   (`py-tuner-VERSIÓN-source.zip`, hecho con `git archive`, con los
   manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
