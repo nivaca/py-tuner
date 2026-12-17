@@ -449,10 +449,27 @@ low a bump of the room's noise could have passed for a pluck, which lets
 a new note in sooner; it now uses the same gate as the analysis.
 
 
+14. The AppImage on a new Ubuntu
+--------------------------------
+
+In 0.7.1 the AppImage learnt to open on a new Ubuntu.  Tried in a
+container like the one where the catalogue of AppImages tests each
+program (Ubuntu 22.04, without network), it ended at once with "no Qt
+platform plugin could be initialized": since 6.5, the plugin of Qt for X11
+needs `libxcb-cursor` and seven other small libraries that many systems do
+not install, and the AppImage counted on the system for them.  Fedora has
+them all, so I never saw it.  The AppImage now carries them, from Debian
+10, and loads each one only when the system lacks it, from the
+`sitecustomize.py` of its Python, before Qt starts; `libxkbcommon` and its
+x11 library come together, or both from the system, since mixing their
+versions makes Qt crash.  The packages are pinned by their SHA256 sums,
+and their copyright notices go with them.
+
+
 Testing
 -------
 
-The program has 247 tests, which run all at once with `tools/test.py`,
+The program has 252 tests, which run all at once with `tools/test.py`,
 each file in a process of its own, in about eight seconds.  Most of them
 measure: the open strings of the four instruments must come out within a
 tenth of a cent of their known pitch, with noise the mean error must stay
