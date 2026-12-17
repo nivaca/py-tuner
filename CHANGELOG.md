@@ -4,7 +4,9 @@ All notable changes to py-tuner. The releases, with the RPM, the AppImage,
 the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-tuner/releases).
 
-## Unreleased
+## 0.7.1 — 2026-12-17
+
+The AppImage opens on a new Ubuntu.
 
 - **The AppImage opens its window on systems without the X11 libraries
   that Qt 6.5 and later needs**: on a new Ubuntu 22.04, which has no
